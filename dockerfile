@@ -31,6 +31,7 @@ RUN npm install --omit=dev && npm cache clean --force
 
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/generated ./generated
+COPY --from=build /app/prisma.config.ts ./prisma.config.ts
 
 RUN chown -R node:node /app
 USER node

@@ -11,6 +11,88 @@ import { useAvailabilityStore } from '../store/useAvailabilityStore';
 
 const DAYS_OF_WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
+// ─── Official Multi-Color Google Meet Icon ─────────────────────────────────
+const GoogleMeetIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4 shrink-0' }) => (
+  <svg className={className} viewBox="0 0 87.5 72" aria-hidden="true">
+    <path fill="#00832d" d="M49.5 36l8.53 9.75 11.47 7.33 2-17.02-2-16.64-11.69 6.44z" />
+    <path fill="#0066da" d="M0 51.5V66c0 3.315 2.685 6 6 6h14.5l3-10.96-3-9.54-9.95-3z" />
+    <path fill="#e94235" d="M20.5 0L0 20.5l10.55 3 9.95-3 2.95-9.41z" />
+    <path fill="#2684fc" d="M20.5 20.5H0v31h20.5z" />
+    <path fill="#00ac47" d="M82.6 8.68L69.5 19.42v33.66l13.16 10.79c1.97 1.54 4.85.135 4.85-2.37V11c0-2.535-2.945-3.925-4.91-2.32zM49.5 36v15.5h-29V72h43c3.315 0 6-2.685 6-6V53.08z" />
+    <path fill="#ffba00" d="M63.5 0h-43v20.5h29V36l20-16.57V6c0-3.315-2.685-6-6-6z" />
+  </svg>
+);
+
+// ─── Modal: Cancel Booking Confirmation ────────────────────────────────────
+const CancelBookingModal: React.FC<{
+  guestName: string;
+  eventTitle: string;
+  isCancelling: boolean;
+  errorMsg: string | null;
+  onClose: () => void;
+  onConfirm: () => Promise<void>;
+}> = ({ guestName, eventTitle, isCancelling, errorMsg, onClose, onConfirm }) => (
+  <div
+    className="fixed inset-0 z-50 flex items-center justify-center p-4"
+    onClick={() => { if (!isCancelling) onClose(); }}
+  >
+    <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
+    <div
+      className="relative bg-card border border-border rounded-2xl shadow-2xl w-full max-w-md p-7 space-y-5 animate-in fade-in zoom-in-95 duration-150"
+      onClick={e => e.stopPropagation()}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="cancel-meeting-title"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h2 id="cancel-meeting-title" className="text-lg font-extrabold text-foreground">
+            Cancel Meeting?
+          </h2>
+          <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+            Are you sure you want to cancel <span className="font-semibold text-foreground">{eventTitle}</span> with{' '}
+            <span className="font-semibold text-foreground">{guestName}</span>? This action cannot be undone.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          disabled={isCancelling}
+          className="p-1.5 rounded-lg hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors disabled:opacity-50 cursor-pointer"
+          aria-label="Close modal"
+        >
+          <X className="w-4 h-4" />
+        </button>
+      </div>
+
+      {errorMsg && (
+        <div className="p-3 rounded-xl bg-destructive/10 border border-destructive/30 text-destructive text-xs font-semibold">
+          {errorMsg}
+        </div>
+      )}
+
+      <div className="flex gap-3 pt-1">
+        <button
+          type="button"
+          onClick={onClose}
+          disabled={isCancelling}
+          className="flex-1 py-2.5 rounded-xl border border-border text-xs font-extrabold text-foreground hover:bg-secondary/60 transition-colors disabled:opacity-50 cursor-pointer"
+        >
+          No
+        </button>
+        <button
+          type="button"
+          onClick={onConfirm}
+          disabled={isCancelling}
+          className="flex-1 py-2.5 rounded-xl bg-destructive hover:opacity-95 text-destructive-foreground text-xs font-extrabold transition-colors disabled:opacity-60 cursor-pointer"
+        >
+          {isCancelling ? 'Cancelling…' : 'Yes, Cancel'}
+        </button>
+      </div>
+    </div>
+  </div>
+);
+
 // ─── Modal: Add Availability Rule ──────────────────────────────────────────
 const AddRuleModal: React.FC<{
   onClose: () => void;
@@ -318,6 +400,9 @@ export const DashboardPage: React.FC = () => {
   // Modal open states
   const [showRuleModal, setShowRuleModal] = useState(false);
   const [showExceptionModal, setShowExceptionModal] = useState(false);
+  const [bookingToCancel, setBookingToCancel] = useState<{ id: number; guestName: string; eventTitle: string } | null>(null);
+  const [isCancellingBooking, setIsCancellingBooking] = useState(false);
+  const [cancelBookingError, setCancelBookingError] = useState<string | null>(null);
 
   useEffect(() => {
     // Handle OAuth Callback Params if present
@@ -375,9 +460,16 @@ export const DashboardPage: React.FC = () => {
     }
   };
 
-  const handleCancelBooking = async (id: number) => {
-    if (confirm('Cancel this upcoming booking?')) {
-      await cancelBooking(id);
+  const handleConfirmCancelBooking = async () => {
+    if (!bookingToCancel || isCancellingBooking) return;
+    setIsCancellingBooking(true);
+    setCancelBookingError(null);
+    const ok = await cancelBooking(bookingToCancel.id);
+    setIsCancellingBooking(false);
+    if (ok) {
+      setBookingToCancel(null);
+    } else {
+      setCancelBookingError('Failed to cancel meeting. Please try again.');
     }
   };
 
@@ -411,6 +503,19 @@ export const DashboardPage: React.FC = () => {
           onSave={async (data) => {
             await addAvailabilityException(data);
           }}
+        />
+      )}
+      {bookingToCancel && (
+        <CancelBookingModal
+          guestName={bookingToCancel.guestName}
+          eventTitle={bookingToCancel.eventTitle}
+          isCancelling={isCancellingBooking}
+          errorMsg={cancelBookingError}
+          onClose={() => {
+            setBookingToCancel(null);
+            setCancelBookingError(null);
+          }}
+          onConfirm={handleConfirmCancelBooking}
         />
       )}
 
@@ -850,34 +955,39 @@ export const DashboardPage: React.FC = () => {
                     </div>
 
                     <div className="flex items-center gap-2.5 self-start sm:self-auto">
-                      {booking.meetLink && booking.status?.toUpperCase() !== 'CANCELLED' && (
-                        <a
-                          href={booking.meetLink}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-border bg-card hover:bg-secondary text-foreground text-xs font-bold shadow-2xs transition-colors"
-                          title="Join Google Meet"
-                          aria-label={`Join Google Meet with ${guestName}`}
-                        >
-                          <svg
-                            className="w-4 h-4 shrink-0"
-                            viewBox="0 0 87.5 72"
-                            aria-hidden="true"
+                      {booking.status?.toUpperCase() !== 'CANCELLED' && (
+                        booking.meetLink ? (
+                          <a
+                            href={booking.meetLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-border bg-card hover:bg-secondary text-foreground text-xs font-bold shadow-2xs transition-colors"
+                            title="Join Google Meet"
+                            aria-label={`Join Google Meet with ${guestName}`}
                           >
-                            <path fill="#00832d" d="M49.5 36l8.53 9.75 11.47 7.33 2-17.02-2-16.64-11.69 6.44z" />
-                            <path fill="#0066da" d="M0 51.5V66c0 3.315 2.685 6 6 6h14.5l3-10.96-3-9.54-9.95-3z" />
-                            <path fill="#e94235" d="M20.5 0L0 20.5l10.55 3 9.95-3 2.95-9.41z" />
-                            <path fill="#2684fc" d="M20.5 20.5H0v31h20.5z" />
-                            <path fill="#00ac47" d="M82.6 8.68L69.5 19.42v33.66l13.16 10.79c1.97 1.54 4.85.135 4.85-2.37V11c0-2.535-2.945-3.925-4.91-2.32zM49.5 36v15.5h-29V72h43c3.315 0 6-2.685 6-6V53.08z" />
-                            <path fill="#ffba00" d="M63.5 0h-43v20.5h29V36l20-16.57V6c0-3.315-2.685-6-6-6z" />
-                          </svg>
-                          <span>Google Meet</span>
-                        </a>
+                            <GoogleMeetIcon />
+                            <span>Join Meet</span>
+                          </a>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled
+                            title="Meet link not generated"
+                            aria-label="Meet link not generated"
+                            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-border bg-muted/50 text-muted-foreground text-xs font-bold opacity-60 cursor-not-allowed"
+                          >
+                            <GoogleMeetIcon className="w-4 h-4 shrink-0 grayscale" />
+                            <span>Join Meet</span>
+                          </button>
+                        )
                       )}
 
                       <button
                         type="button"
-                        onClick={() => handleCancelBooking(booking.id)}
+                        onClick={() => {
+                          setCancelBookingError(null);
+                          setBookingToCancel({ id: booking.id, guestName, eventTitle });
+                        }}
                         className="px-4 py-2 rounded-xl border border-border hover:border-destructive/40 hover:bg-destructive/10 text-xs font-bold text-foreground hover:text-destructive transition-colors cursor-pointer"
                       >
                         Cancel Booking

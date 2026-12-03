@@ -8,7 +8,6 @@ import {
   Globe,
   Search,
   ShieldCheck,
-  Sparkles,
   User as UserIcon,
   Zap,
 } from 'lucide-react';
@@ -147,8 +146,8 @@ export const HomePage: React.FC = () => {
                     <div
                       key={slot}
                       className={`py-2 px-2.5 rounded-lg text-xs font-semibold text-center border transition-colors ${idx === 1
-                          ? 'bg-primary text-primary-foreground border-primary shadow-xs'
-                          : 'bg-secondary/60 text-foreground border-border'
+                        ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                        : 'bg-secondary/60 text-foreground border-border'
                         }`}
                     >
                       {slot}

@@ -12,7 +12,7 @@ import {
   ShieldCheck,
   ArrowRight,
   RefreshCw,
-  Sparkles,
+
   X,
 } from 'lucide-react';
 import { useUserStore } from '../store/useUserStore';
@@ -258,11 +258,10 @@ export const LoginPage: React.FC = () => {
               setActiveTab('login');
               resetFormState();
             }}
-            className={`flex-1 py-2.5 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-2 cursor-pointer ${
-              activeTab === 'login'
+            className={`flex-1 py-2.5 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-2 cursor-pointer ${activeTab === 'login'
                 ? 'bg-card text-foreground shadow-xs'
                 : 'text-muted-foreground hover:text-foreground'
-            }`}
+              }`}
           >
             <Lock className="w-3.5 h-3.5" />
             <span>Sign In</span>
@@ -273,11 +272,10 @@ export const LoginPage: React.FC = () => {
               setActiveTab('signup');
               resetFormState();
             }}
-            className={`flex-1 py-2.5 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-2 cursor-pointer ${
-              activeTab === 'signup'
+            className={`flex-1 py-2.5 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-2 cursor-pointer ${activeTab === 'signup'
                 ? 'bg-card text-foreground shadow-xs'
                 : 'text-muted-foreground hover:text-foreground'
-            }`}
+              }`}
           >
             <UserIcon className="w-3.5 h-3.5" />
             <span>Sign Up</span>
@@ -421,7 +419,6 @@ export const LoginPage: React.FC = () => {
               disabled={isSubmitting}
               className="w-full h-10 px-4 rounded-lg bg-primary hover:opacity-95 text-primary-foreground font-semibold text-sm flex items-center justify-center gap-2 transition-all disabled:opacity-60 cursor-pointer shadow-xs"
             >
-              <Sparkles className="w-4 h-4" />
               <span>{isSubmitting ? 'Creating Account...' : 'Create Account'}</span>
             </button>
           </form>

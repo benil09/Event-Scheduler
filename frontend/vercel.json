@@ -2,11 +2,11 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "http://16.16.194.94/api/:path*"
+      "destination": "http://16.170.167.37/api/:path*"
     },
     {
       "source": "/health",
-      "destination": "http://16.16.194.94/health"
+      "destination": "http://16.170.167.37/health"
     },
     {
       "source": "/(.*)",

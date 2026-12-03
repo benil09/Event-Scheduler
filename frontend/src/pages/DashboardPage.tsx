@@ -916,6 +916,7 @@ export const DashboardPage: React.FC = () => {
                 const guestNotes = booking.inviteeNote || booking.guestNotes || '';
                 const eventTitle = booking.eventType?.title || 'Appointment';
                 const slotStart = booking.slot?.startAt || booking.startTime;
+                const isCancelled = (booking.status || '').toUpperCase() === 'CANCELLED';
                 
                 const formattedDate = slotStart 
                   ? new Date(slotStart).toLocaleDateString(undefined, { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) 
@@ -930,8 +931,14 @@ export const DashboardPage: React.FC = () => {
                       <div className="flex items-center gap-2">
                         <span className="font-extrabold text-foreground text-base">{guestName}</span>
                         {guestEmail && <span className="text-xs text-[#525252]">({guestEmail})</span>}
-                        <span className="px-2.5 py-0.5 rounded-full bg-primary text-primary-foreground text-[10px] font-extrabold uppercase tracking-wider">
-                          {booking.status || 'CONFIRMED'}
+                        <span
+                          className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${
+                            isCancelled
+                              ? 'bg-destructive/10 text-destructive border border-destructive/30'
+                              : 'bg-primary text-primary-foreground'
+                          }`}
+                        >
+                          {isCancelled ? 'Cancelled' : (booking.status || 'CONFIRMED')}
                         </span>
                       </div>
                       <div className="text-xs font-extrabold text-foreground">
@@ -955,43 +962,49 @@ export const DashboardPage: React.FC = () => {
                     </div>
 
                     <div className="flex items-center gap-2.5 self-start sm:self-auto">
-                      {booking.status?.toUpperCase() !== 'CANCELLED' && (
-                        booking.meetLink ? (
-                          <a
-                            href={booking.meetLink}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-border bg-card hover:bg-secondary text-foreground text-xs font-bold shadow-2xs transition-colors"
-                            title="Join Google Meet"
-                            aria-label={`Join Google Meet with ${guestName}`}
-                          >
-                            <GoogleMeetIcon />
-                            <span>Join Meet</span>
-                          </a>
-                        ) : (
+                      {isCancelled ? (
+                        <span className="inline-flex items-center px-3.5 py-2 rounded-xl border border-destructive/30 bg-destructive/10 text-destructive text-xs font-extrabold uppercase tracking-wider">
+                          Cancelled
+                        </span>
+                      ) : (
+                        <>
+                          {booking.meetLink ? (
+                            <a
+                              href={booking.meetLink}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-border bg-card hover:bg-secondary text-foreground text-xs font-bold shadow-2xs transition-colors"
+                              title="Join Google Meet"
+                              aria-label={`Join Google Meet with ${guestName}`}
+                            >
+                              <GoogleMeetIcon />
+                              <span>Join Meet</span>
+                            </a>
+                          ) : (
+                            <button
+                              type="button"
+                              disabled
+                              title="Meet link not generated"
+                              aria-label="Meet link not generated"
+                              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-border bg-muted/50 text-muted-foreground text-xs font-bold opacity-60 cursor-not-allowed"
+                            >
+                              <GoogleMeetIcon className="w-4 h-4 shrink-0 grayscale" />
+                              <span>Join Meet</span>
+                            </button>
+                          )}
+
                           <button
                             type="button"
-                            disabled
-                            title="Meet link not generated"
-                            aria-label="Meet link not generated"
-                            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-border bg-muted/50 text-muted-foreground text-xs font-bold opacity-60 cursor-not-allowed"
+                            onClick={() => {
+                              setCancelBookingError(null);
+                              setBookingToCancel({ id: booking.id, guestName, eventTitle });
+                            }}
+                            className="px-4 py-2 rounded-xl border border-border hover:border-destructive/40 hover:bg-destructive/10 text-xs font-bold text-foreground hover:text-destructive transition-colors cursor-pointer"
                           >
-                            <GoogleMeetIcon className="w-4 h-4 shrink-0 grayscale" />
-                            <span>Join Meet</span>
+                            Cancel Booking
                           </button>
-                        )
+                        </>
                       )}
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setCancelBookingError(null);
-                          setBookingToCancel({ id: booking.id, guestName, eventTitle });
-                        }}
-                        className="px-4 py-2 rounded-xl border border-border hover:border-destructive/40 hover:bg-destructive/10 text-xs font-bold text-foreground hover:text-destructive transition-colors cursor-pointer"
-                      >
-                        Cancel Booking
-                      </button>
                     </div>
                   </div>
                 );

@@ -74,6 +74,11 @@ export const useBookingStore = create<BookingState>((set, get) => ({
       const userId = useUserStore.getState().currentUserId;
       setApiUserId(userId);
       await apiClient.delete(`/api/bookings/${id}`);
+      set((state) => ({
+        bookings: state.bookings.map((b) =>
+          b.id === id ? { ...b, status: 'CANCELLED' } : b
+        ),
+      }));
       await get().fetchBookings();
       return true;
     } catch (err: any) {

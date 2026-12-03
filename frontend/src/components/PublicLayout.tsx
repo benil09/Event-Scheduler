@@ -1,114 +1,131 @@
 import React, { useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { Calendar, User as UserIcon, LogOut, LayoutDashboard, ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Calendar, LogOut, LayoutDashboard, ArrowRight } from 'lucide-react';
 import { useUserStore } from '../store/useUserStore';
+import { Button } from './ui/button';
 
 interface PublicLayoutProps {
   children: React.ReactNode;
 }
 
 export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
-  const location = useLocation();
   const { currentUserId, currentUser, logout, fetchUsers } = useUserStore();
 
   useEffect(() => {
     if (currentUserId && currentUserId > 0) {
       fetchUsers();
     }
-  }, [currentUserId]);
+  }, [currentUserId, fetchUsers]);
 
   return (
-    <div className="min-h-screen bg-[#fafafa] text-[#1b1b1b] font-sans flex flex-col selection:bg-black selection:text-white">
+    <div className="min-h-screen bg-background text-foreground font-sans flex flex-col selection:bg-primary selection:text-primary-foreground">
       {/* Navbar */}
-      <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-zinc-200/80 shadow-2xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <header className="sticky top-0 z-50 bg-card/85 backdrop-blur-md border-b border-border">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
-            {/* Logo */}
+            {/* Brand */}
             <div className="flex items-center gap-8">
               <Link to="/" className="flex items-center gap-2.5 group">
-                <div className="w-10 h-10 rounded-xl bg-black text-white flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
-                  <Calendar className="w-5 h-5" />
+                <div className="w-9 h-9 rounded-xl bg-primary text-primary-foreground flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+                  <Calendar className="w-4.5 h-4.5" />
                 </div>
-                <div>
-                  <span className="font-extrabold text-lg text-black tracking-tight block leading-none">EventScheduler</span>
-                  <span className="text-[10px] uppercase font-bold text-zinc-500 tracking-wider block mt-0.5">
-                    Guest Booking & Scheduling
-                  </span>
-                </div>
+                <span className="font-bold text-lg tracking-tight text-foreground">
+                  EventScheduler
+                </span>
               </Link>
 
-              {/* Navigation Links */}
-              <nav className="hidden md:flex items-center gap-2">
-                <Link
-                  to="/"
-                  className={`px-3.5 py-2 rounded-xl text-xs font-extrabold tracking-wide uppercase transition-colors ${
-                    location.pathname === '/'
-                      ? 'bg-black text-white shadow-sm'
-                      : 'text-zinc-600 hover:text-black hover:bg-zinc-100'
-                  }`}
-                >
-                  Overview & Hosts
-                </Link>
+              <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-muted-foreground">
+                <a href="/#features" className="hover:text-foreground transition-colors">
+                  Features
+                </a>
+                <a href="/#how-it-works" className="hover:text-foreground transition-colors">
+                  How it works
+                </a>
+                <a href="/#hosts" className="hover:text-foreground transition-colors">
+                  Hosts
+                </a>
               </nav>
             </div>
 
-            {/* Right Status & Auth */}
-            <div className="flex items-center gap-3">
-              {/* Host Auth State */}
+            {/* Auth Actions */}
+            <div className="flex items-center gap-2.5">
               {currentUserId && currentUserId > 0 ? (
-                <div className="flex items-center gap-2">
-                  <Link
-                    to="/dashboard"
-                    className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 border border-zinc-200 text-xs font-bold text-zinc-900 transition-colors"
-                  >
-                    <LayoutDashboard className="w-4 h-4 text-black" />
-                    <span>Host Workspace</span>
+                <>
+                  <Link to="/dashboard">
+                    <Button variant="secondary" size="sm">
+                      <LayoutDashboard className="w-4 h-4 text-primary" />
+                      <span>Dashboard</span>
+                    </Button>
                   </Link>
-                  <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-black text-white text-xs font-bold">
-                    <UserIcon className="w-3.5 h-3.5" />
-                    <span>{currentUser?.name || `Host #${currentUserId}`}</span>
+                  <div
+                    className="w-8 h-8 rounded-full bg-primary text-primary-foreground text-xs font-bold flex items-center justify-center shadow-xs select-none"
+                    title={currentUser?.name || `Host #${currentUserId}`}
+                  >
+                    {currentUser?.avatar ? (
+                      <img
+                        src={currentUser.avatar}
+                        alt={currentUser.name || 'User'}
+                        className="w-8 h-8 rounded-full object-cover"
+                      />
+                    ) : (
+                      (currentUser?.name?.trim().charAt(0) || 'H').toUpperCase()
+                    )}
                   </div>
-                  <button
-                    type="button"
+                  <Button
+                    variant="outline"
+                    size="icon"
                     onClick={logout}
-                    className="p-2 rounded-xl border border-zinc-200 hover:border-black hover:bg-black hover:text-white text-zinc-500 transition-colors"
-                    title="Logout Host Session"
+                    title="Sign out"
+                    aria-label="Sign out"
                   >
                     <LogOut className="w-4 h-4" />
-                  </button>
-                </div>
+                  </Button>
+                </>
               ) : (
-                <Link
-                  to="/login"
-                  className="flex items-center gap-2 px-4 py-2 rounded-xl bg-black hover:bg-zinc-800 text-white font-extrabold text-xs uppercase tracking-wider shadow-md transition-all hover:scale-[1.02]"
-                >
-                  <span>Host Login</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
+                <>
+                  <Link to="/login" className="hidden sm:block">
+                    <Button variant="ghost" size="sm">
+                      Sign in
+                    </Button>
+                  </Link>
+                  <Link to="/login">
+                    <Button size="sm">
+                      <span>Get Started</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Button>
+                  </Link>
+                </>
               )}
             </div>
           </div>
         </div>
       </header>
 
-      {/* Main Public Content */}
-      <main className="flex-1">
-        {children}
-      </main>
+      {/* Main Content */}
+      <main className="flex-1">{children}</main>
 
-      {/* Footer */}
-      <footer className="bg-white border-t border-zinc-200 py-6 px-4 sm:px-6 lg:px-8 mt-12">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500 font-medium">
+      {/* Clean Minimal Footer */}
+      <footer className="border-t border-border bg-card">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
           <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-lg bg-black text-white flex items-center justify-center font-bold text-xs">
+            <div className="w-6 h-6 rounded-md bg-primary text-primary-foreground flex items-center justify-center">
               <Calendar className="w-3.5 h-3.5" />
             </div>
-            <span className="font-extrabold text-black">EventScheduler</span>
-            <span>· Instant Meeting Booking</span>
+            <span className="font-semibold text-foreground">EventScheduler</span>
+            <span>·</span>
+            <span>© {new Date().getFullYear()}</span>
           </div>
-          <div className="flex items-center gap-6">
-            <Link to="/" className="hover:text-black transition-colors font-semibold">Explore Hosts</Link>
-            <Link to="/login" className="hover:text-black transition-colors font-semibold">Host Portal</Link>
+
+          <div className="flex items-center gap-6 font-medium">
+            <a href="/#features" className="hover:text-foreground transition-colors">
+              Features
+            </a>
+            <a href="/#hosts" className="hover:text-foreground transition-colors">
+              Hosts
+            </a>
+            <Link to="/login" className="hover:text-foreground transition-colors">
+              Host Sign In
+            </Link>
           </div>
         </div>
       </footer>

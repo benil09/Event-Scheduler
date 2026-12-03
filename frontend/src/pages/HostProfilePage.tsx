@@ -86,8 +86,8 @@ export const HostProfilePage: React.FC = () => {
     return (
       <div className="min-h-[60vh] flex items-center justify-center py-12">
         <div className="text-center space-y-3">
-          <div className="w-8 h-8 border-3 border-black border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-xs font-semibold text-zinc-500">Loading Host Profile...</p>
+          <div className="w-8 h-8 border-3 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-xs font-semibold text-muted-foreground">Loading Host Profile...</p>
         </div>
       </div>
     );
@@ -96,16 +96,16 @@ export const HostProfilePage: React.FC = () => {
   if (errorMsg || !host) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center py-12 px-4">
-        <div className="max-w-md w-full bg-white rounded-2xl p-8 text-center space-y-4 border border-zinc-200 shadow-sm">
+        <div className="max-w-md w-full bg-card rounded-2xl p-8 text-center space-y-4 border border-border shadow-sm">
           <div className="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
             <AlertCircle className="w-6 h-6" />
           </div>
-          <h3 className="text-base font-bold text-black">Host Not Found</h3>
-          <p className="text-xs text-zinc-500">{errorMsg || "The requested host profile does not exist."}</p>
+          <h3 className="text-base font-bold text-foreground">Host Not Found</h3>
+          <p className="text-xs text-muted-foreground">{errorMsg || "The requested host profile does not exist."}</p>
           <button
             type="button"
             onClick={() => navigate('/')}
-            className="px-5 py-2.5 rounded-xl bg-black text-white font-extrabold text-xs uppercase tracking-wider cursor-pointer"
+            className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-extrabold text-xs uppercase tracking-wider cursor-pointer"
           >
             Return to Directory
           </button>
@@ -121,7 +121,7 @@ export const HostProfilePage: React.FC = () => {
       <div>
         <Link
           to="/"
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-zinc-500 hover:text-black transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-muted-foreground hover:text-foreground transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>All Hosts</span>
@@ -129,7 +129,7 @@ export const HostProfilePage: React.FC = () => {
       </div>
 
       {/* Host Profile Header Card */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-zinc-200 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+      <div className="bg-card rounded-3xl p-6 sm:p-8 border border-border shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
         <div className="flex items-center gap-5">
           <div className="relative shrink-0">
             {host.avatar ? (
@@ -139,7 +139,7 @@ export const HostProfilePage: React.FC = () => {
                 className="w-18 h-18 sm:w-20 sm:h-20 rounded-full object-cover border-2 border-white shadow-md"
               />
             ) : (
-              <div className="w-18 h-18 sm:w-20 sm:h-20 rounded-full bg-black text-white font-extrabold text-2xl flex items-center justify-center shadow-md">
+              <div className="w-18 h-18 sm:w-20 sm:h-20 rounded-full bg-primary text-primary-foreground font-extrabold text-2xl flex items-center justify-center shadow-md">
                 {host.name ? host.name.charAt(0).toUpperCase() : 'H'}
               </div>
             )}
@@ -147,15 +147,15 @@ export const HostProfilePage: React.FC = () => {
           </div>
 
           <div className="space-y-1">
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-black tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
               {host.name}
             </h1>
-            <p className="text-xs text-zinc-500 font-medium">
+            <p className="text-xs text-muted-foreground font-medium">
               {host.email}
             </p>
             {host.timezone && (
-              <div className="flex items-center gap-1.5 text-xs text-zinc-500 font-medium pt-0.5">
-                <Globe className="w-3.5 h-3.5 text-zinc-400" />
+              <div className="flex items-center gap-1.5 text-xs text-muted-foreground font-medium pt-0.5">
+                <Globe className="w-3.5 h-3.5 text-muted-foreground" />
                 <span>{host.timezone} Timezone</span>
               </div>
             )}
@@ -163,10 +163,10 @@ export const HostProfilePage: React.FC = () => {
         </div>
 
         <div className="sm:text-right">
-          <span className="text-[11px] font-extrabold uppercase tracking-widest text-zinc-400 block">
+          <span className="text-[11px] font-extrabold uppercase tracking-widest text-muted-foreground block">
             AVAILABLE EVENTS
           </span>
-          <span className="text-2xl font-black text-black">
+          <span className="text-2xl font-black text-foreground">
             {eventTypes.length}
           </span>
         </div>
@@ -175,19 +175,19 @@ export const HostProfilePage: React.FC = () => {
       {/* Event Types Section */}
       <div className="space-y-4">
         <div>
-          <h2 className="text-lg font-extrabold text-black">
+          <h2 className="text-lg font-extrabold text-foreground">
             Select an Event Type
           </h2>
-          <p className="text-xs text-zinc-500 mt-0.5">
+          <p className="text-xs text-muted-foreground mt-0.5">
             Choose an option below to view available dates and times.
           </p>
         </div>
 
         {eventTypes.length === 0 ? (
-          <div className="bg-white rounded-2xl p-12 text-center border border-zinc-200 space-y-3">
+          <div className="bg-card rounded-2xl p-12 text-center border border-border space-y-3">
             <Calendar className="w-10 h-10 text-zinc-300 mx-auto" />
-            <h3 className="text-base font-bold text-black">No Active Event Types</h3>
-            <p className="text-xs text-zinc-500 max-w-sm mx-auto">
+            <h3 className="text-base font-bold text-foreground">No Active Event Types</h3>
+            <p className="text-xs text-muted-foreground max-w-sm mx-auto">
               This host has not published any active booking events yet.
             </p>
           </div>
@@ -197,21 +197,21 @@ export const HostProfilePage: React.FC = () => {
               <div
                 key={event.id}
                 onClick={() => navigate(`/book/${host.id}/${event.slug}`)}
-                className="bg-white rounded-2xl p-6 border border-zinc-200 shadow-2xs hover:shadow-lg hover:border-black transition-all cursor-pointer flex flex-col justify-between space-y-5 group"
+                className="bg-card rounded-2xl p-6 border border-border shadow-2xs hover:shadow-lg hover:border-primary transition-all cursor-pointer flex flex-col justify-between space-y-5 group"
               >
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between text-xs font-bold text-zinc-500">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-zinc-100 text-zinc-800 text-[11px]">
-                      <Clock className="w-3.5 h-3.5 text-zinc-500" />
+                  <div className="flex items-center justify-between text-xs font-bold text-muted-foreground">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-secondary text-zinc-800 text-[11px]">
+                      <Clock className="w-3.5 h-3.5 text-muted-foreground" />
                       {event.duration} mins
                     </span>
-                    <span className="inline-flex items-center gap-1 text-zinc-400">
+                    <span className="inline-flex items-center gap-1 text-muted-foreground">
                       <Video className="w-3.5 h-3.5" />
                       Google Meet
                     </span>
                   </div>
 
-                  <h3 className="text-lg font-extrabold text-black group-hover:text-zinc-800 leading-snug">
+                  <h3 className="text-lg font-extrabold text-foreground group-hover:text-zinc-800 leading-snug">
                     {event.title}
                   </h3>
 
@@ -223,10 +223,10 @@ export const HostProfilePage: React.FC = () => {
                 </div>
 
                 <div className="pt-3 border-t border-zinc-100 flex items-center justify-between">
-                  <span className="text-xs font-bold text-zinc-400 group-hover:text-black transition-colors">
+                  <span className="text-xs font-bold text-muted-foreground group-hover:text-foreground transition-colors">
                     View open slots
                   </span>
-                  <div className="w-8 h-8 rounded-full bg-zinc-100 group-hover:bg-black group-hover:text-white flex items-center justify-center transition-colors">
+                  <div className="w-8 h-8 rounded-full bg-secondary group-hover:bg-primary group-hover:text-primary-foreground flex items-center justify-center transition-colors">
                     <ChevronRight className="w-4 h-4" />
                   </div>
                 </div>

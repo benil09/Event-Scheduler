@@ -60,36 +60,36 @@ export const BookingSuccessPage: React.FC = () => {
           <span className="text-[10px] font-extrabold uppercase tracking-widest text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
             Confirmed
           </span>
-          <h1 className="text-3xl font-extrabold text-black tracking-tight mt-2">
+          <h1 className="text-3xl font-extrabold text-foreground tracking-tight mt-2">
             You're scheduled!
           </h1>
-          <p className="text-xs text-zinc-500 mt-1">
+          <p className="text-xs text-muted-foreground mt-1">
             An email with the calendar invitation has been sent to your inbox.
           </p>
         </div>
       </div>
 
       {/* Main Details Card */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-zinc-200 shadow-2xs space-y-6">
+      <div className="bg-card rounded-3xl p-6 sm:p-8 border border-border shadow-2xs space-y-6">
         <div>
-          <span className="text-[10px] font-extrabold uppercase tracking-widest text-zinc-400">EVENT</span>
-          <h2 className="text-xl font-extrabold text-black mt-0.5">{eventTitle}</h2>
+          <span className="text-[10px] font-extrabold uppercase tracking-widest text-muted-foreground">EVENT</span>
+          <h2 className="text-xl font-extrabold text-foreground mt-0.5">{eventTitle}</h2>
         </div>
 
         <div className="space-y-3 pt-1 border-t border-zinc-100">
-          <div className="flex items-start gap-3 p-3.5 rounded-xl bg-zinc-50 border border-zinc-100">
-            <CalendarIcon className="w-4 h-4 text-zinc-400 mt-0.5 shrink-0" />
+          <div className="flex items-start gap-3 p-3.5 rounded-xl bg-secondary/60 border border-zinc-100">
+            <CalendarIcon className="w-4 h-4 text-muted-foreground mt-0.5 shrink-0" />
             <div>
-              <span className="text-[10px] uppercase font-bold text-zinc-400 block">Date & Time</span>
-              <p className="text-xs font-bold text-black mt-0.5">{formattedTime}</p>
+              <span className="text-[10px] uppercase font-bold text-muted-foreground block">Date & Time</span>
+              <p className="text-xs font-bold text-foreground mt-0.5">{formattedTime}</p>
             </div>
           </div>
 
-          <div className="flex items-start gap-3 p-3.5 rounded-xl bg-zinc-50 border border-zinc-100">
-            <User className="w-4 h-4 text-zinc-400 mt-0.5 shrink-0" />
+          <div className="flex items-start gap-3 p-3.5 rounded-xl bg-secondary/60 border border-zinc-100">
+            <User className="w-4 h-4 text-muted-foreground mt-0.5 shrink-0" />
             <div>
-              <span className="text-[10px] uppercase font-bold text-zinc-400 block">Host</span>
-              <p className="text-xs font-bold text-black mt-0.5">{hostName}</p>
+              <span className="text-[10px] uppercase font-bold text-muted-foreground block">Host</span>
+              <p className="text-xs font-bold text-foreground mt-0.5">{hostName}</p>
             </div>
           </div>
         </div>
@@ -100,7 +100,7 @@ export const BookingSuccessPage: React.FC = () => {
             href="https://meet.google.com"
             target="_blank"
             rel="noopener noreferrer"
-            className="py-3 px-4 rounded-xl bg-black hover:bg-zinc-800 text-white font-extrabold text-xs uppercase tracking-wider shadow-xs flex items-center justify-center gap-2 transition-transform hover:scale-[1.01]"
+            className="py-3 px-4 rounded-xl bg-primary hover:opacity-95 text-primary-foreground font-extrabold text-xs uppercase tracking-wider shadow-xs flex items-center justify-center gap-2 transition-transform hover:scale-[1.01]"
           >
             <Video className="w-4 h-4" />
             Join Google Meet
@@ -112,7 +112,7 @@ export const BookingSuccessPage: React.FC = () => {
             className={`py-3 px-4 rounded-xl border text-xs font-extrabold flex items-center justify-center gap-2 cursor-pointer transition-colors ${
               downloaded
                 ? 'bg-emerald-500 text-white border-emerald-600'
-                : 'border-zinc-200 hover:border-black hover:bg-zinc-50 text-black'
+                : 'border-border hover:border-primary hover:bg-secondary/60 text-foreground'
             }`}
           >
             <Download className="w-4 h-4" />
@@ -124,7 +124,7 @@ export const BookingSuccessPage: React.FC = () => {
       <div className="text-center pt-2">
         <Link
           to="/"
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-zinc-500 hover:text-black transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-muted-foreground hover:text-foreground transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Return to Host Directory</span>

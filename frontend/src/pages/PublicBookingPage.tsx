@@ -128,8 +128,8 @@ export const PublicBookingPage: React.FC = () => {
     return (
       <div className="min-h-[60vh] flex items-center justify-center">
         <div className="text-center space-y-3">
-          <div className="w-8 h-8 border-3 border-black border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-xs font-semibold text-zinc-500">Loading available times...</p>
+          <div className="w-8 h-8 border-3 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-xs font-semibold text-muted-foreground">Loading available times...</p>
         </div>
       </div>
     );
@@ -141,11 +141,11 @@ export const PublicBookingPage: React.FC = () => {
         <div className="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
           <AlertCircle className="w-6 h-6" />
         </div>
-        <h3 className="text-base font-bold text-black">Event Not Found</h3>
-        <p className="text-xs text-zinc-500">{errorMsg}</p>
+        <h3 className="text-base font-bold text-foreground">Event Not Found</h3>
+        <p className="text-xs text-muted-foreground">{errorMsg}</p>
         <button
           onClick={() => navigate(userId ? `/profile/${userId}` : '/')}
-          className="px-5 py-2.5 rounded-xl bg-black text-white font-bold text-xs cursor-pointer"
+          className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold text-xs cursor-pointer"
         >
           Return to Host Profile
         </button>
@@ -166,26 +166,26 @@ export const PublicBookingPage: React.FC = () => {
         <button
           type="button"
           onClick={() => navigate(userId ? `/profile/${userId}` : '/')}
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-zinc-500 hover:text-black transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
         >
           <ChevronLeft className="w-4 h-4" />
           <span>Back to Host Profile</span>
         </button>
       </div>
 
-      <div className="bg-white rounded-3xl border border-zinc-200 shadow-sm overflow-hidden grid grid-cols-1 md:grid-cols-12 min-h-[540px]">
+      <div className="bg-card rounded-3xl border border-border shadow-sm overflow-hidden grid grid-cols-1 md:grid-cols-12 min-h-[540px]">
         
         {/* Left Column: Event & Host Info */}
-        <div className="md:col-span-5 p-6 sm:p-8 bg-zinc-50/50 border-r border-zinc-200 flex flex-col justify-between space-y-6">
+        <div className="md:col-span-5 p-6 sm:p-8 bg-secondary/60/50 border-r border-border flex flex-col justify-between space-y-6">
           <div className="space-y-6">
             
             {/* Host Avatar and Name */}
             <div className="flex items-center gap-3">
               <div className="relative">
                 {host?.avatar ? (
-                  <img src={host.avatar} alt={host.name} className="w-13 h-13 rounded-full object-cover border border-zinc-200 shadow-xs" />
+                  <img src={host.avatar} alt={host.name} className="w-13 h-13 rounded-full object-cover border border-border shadow-xs" />
                 ) : (
-                  <div className="w-13 h-13 rounded-full bg-black text-white font-extrabold text-lg flex items-center justify-center shadow-xs">
+                  <div className="w-13 h-13 rounded-full bg-primary text-primary-foreground font-extrabold text-lg flex items-center justify-center shadow-xs">
                     {host?.name ? host.name.charAt(0).toUpperCase() : 'H'}
                   </div>
                 )}
@@ -193,14 +193,14 @@ export const PublicBookingPage: React.FC = () => {
               </div>
 
               <div>
-                <span className="text-[10px] font-extrabold uppercase tracking-widest text-zinc-400">HOST</span>
-                <h3 className="text-base font-extrabold text-black leading-tight">{host?.name}</h3>
+                <span className="text-[10px] font-extrabold uppercase tracking-widest text-muted-foreground">HOST</span>
+                <h3 className="text-base font-extrabold text-foreground leading-tight">{host?.name}</h3>
               </div>
             </div>
 
             {/* Event Title & Description */}
             <div className="space-y-2">
-              <h2 className="text-xl sm:text-2xl font-extrabold text-black leading-snug">
+              <h2 className="text-xl sm:text-2xl font-extrabold text-foreground leading-snug">
                 {eventType?.title}
               </h2>
               {eventType?.description && (
@@ -213,15 +213,15 @@ export const PublicBookingPage: React.FC = () => {
             {/* Metadata Rows */}
             <div className="space-y-2.5 pt-2 text-xs font-semibold text-zinc-700">
               <div className="flex items-center gap-2.5">
-                <Clock className="w-4 h-4 text-zinc-400" />
+                <Clock className="w-4 h-4 text-muted-foreground" />
                 <span>{eventType?.duration} minutes</span>
               </div>
               <div className="flex items-center gap-2.5">
-                <Video className="w-4 h-4 text-zinc-400" />
+                <Video className="w-4 h-4 text-muted-foreground" />
                 <span>Google Meet</span>
               </div>
               <div className="flex items-center gap-2.5">
-                <Globe className="w-4 h-4 text-zinc-400" />
+                <Globe className="w-4 h-4 text-muted-foreground" />
                 <span>{host?.timezone || 'UTC'} Timezone</span>
               </div>
             </div>
@@ -234,13 +234,13 @@ export const PublicBookingPage: React.FC = () => {
             
             {/* Header */}
             <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
-              <h3 className="text-base font-extrabold text-black">
+              <h3 className="text-base font-extrabold text-foreground">
                 {selectedSlot ? 'Enter Your Details' : 'Select a Date & Time'}
               </h3>
               {selectedSlot && (
                 <button
                   onClick={() => setSelectedSlot(null)}
-                  className="text-xs font-bold text-zinc-500 hover:text-black flex items-center gap-1 cursor-pointer"
+                  className="text-xs font-bold text-muted-foreground hover:text-foreground flex items-center gap-1 cursor-pointer"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" /> Back to times
                 </button>
@@ -251,27 +251,27 @@ export const PublicBookingPage: React.FC = () => {
               <div className="space-y-6">
                 {/* Month Navigator Header */}
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-extrabold text-black">{currentMonthName}</span>
+                  <span className="text-sm font-extrabold text-foreground">{currentMonthName}</span>
                   <div className="flex items-center gap-1">
                     <button 
                       onClick={handlePrevMonth}
-                      className="p-1.5 rounded-lg border border-zinc-200 hover:bg-zinc-100 transition-colors cursor-pointer" 
+                      className="p-1.5 rounded-lg border border-border hover:bg-secondary transition-colors cursor-pointer" 
                       title="Previous Month"
                     >
-                      <ChevronLeft className="w-4 h-4 text-black" />
+                      <ChevronLeft className="w-4 h-4 text-foreground" />
                     </button>
                     <button 
                       onClick={handleNextMonth}
-                      className="p-1.5 rounded-lg border border-zinc-200 hover:bg-zinc-100 transition-colors cursor-pointer" 
+                      className="p-1.5 rounded-lg border border-border hover:bg-secondary transition-colors cursor-pointer" 
                       title="Next Month"
                     >
-                      <ChevronRight className="w-4 h-4 text-black" />
+                      <ChevronRight className="w-4 h-4 text-foreground" />
                     </button>
                   </div>
                 </div>
 
                 {/* Day Headers (S M T W T F S) */}
-                <div className="grid grid-cols-7 gap-1 text-center text-xs font-bold text-zinc-400">
+                <div className="grid grid-cols-7 gap-1 text-center text-xs font-bold text-muted-foreground">
                   <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
                 </div>
 
@@ -292,8 +292,8 @@ export const PublicBookingPage: React.FC = () => {
                         onClick={() => setSelectedDate(dateObj)}
                         className={`w-8 h-8 rounded-full mx-auto text-xs font-bold transition-all flex items-center justify-center cursor-pointer ${
                           isSelected
-                            ? 'bg-black text-white shadow-xs'
-                            : 'text-black hover:bg-zinc-100'
+                            ? 'bg-primary text-primary-foreground shadow-xs'
+                            : 'text-foreground hover:bg-secondary'
                         }`}
                       >
                         {dayNum}
@@ -304,12 +304,12 @@ export const PublicBookingPage: React.FC = () => {
 
                 {/* Available Slots */}
                 <div className="pt-4 border-t border-zinc-100 space-y-3">
-                  <span className="block text-xs font-extrabold text-black uppercase tracking-wider">
+                  <span className="block text-xs font-extrabold text-foreground uppercase tracking-wider">
                     Slots for {selectedDate.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
                   </span>
 
                   {filteredSlots.length === 0 ? (
-                    <p className="text-xs text-zinc-400 italic">
+                    <p className="text-xs text-muted-foreground italic">
                       No open slots on this date. Please select another date.
                     </p>
                   ) : (
@@ -322,7 +322,7 @@ export const PublicBookingPage: React.FC = () => {
                           return (
                             <div
                               key={slot.id}
-                              className="py-2.5 px-3 rounded-xl text-xs font-bold border border-zinc-100 bg-zinc-50 text-zinc-300 line-through cursor-not-allowed text-center select-none"
+                              className="py-2.5 px-3 rounded-xl text-xs font-bold border border-zinc-100 bg-secondary/60 text-zinc-300 line-through cursor-not-allowed text-center select-none"
                             >
                               {startTime}
                             </div>
@@ -334,9 +334,9 @@ export const PublicBookingPage: React.FC = () => {
                             key={slot.id}
                             type="button"
                             onClick={() => setSelectedSlot(slot)}
-                            className="py-2.5 px-3 rounded-xl text-xs font-bold border border-zinc-200 hover:border-black hover:bg-black hover:text-white text-black transition-all flex items-center justify-center gap-1.5 cursor-pointer group"
+                            className="py-2.5 px-3 rounded-xl text-xs font-bold border border-border hover:border-primary hover:bg-primary hover:text-primary-foreground text-foreground transition-all flex items-center justify-center gap-1.5 cursor-pointer group"
                           >
-                            <Clock className="w-3.5 h-3.5 text-zinc-400 group-hover:text-white" />
+                            <Clock className="w-3.5 h-3.5 text-muted-foreground group-hover:text-white" />
                             <span>{startTime}</span>
                           </button>
                         );
@@ -350,7 +350,7 @@ export const PublicBookingPage: React.FC = () => {
               <form onSubmit={handleBookingSubmit} className="space-y-4">
                 <div className="p-3.5 rounded-xl bg-zinc-900 text-white flex items-center justify-between text-xs">
                   <div>
-                    <span className="text-[10px] uppercase font-bold text-zinc-400 block">Selected Slot</span>
+                    <span className="text-[10px] uppercase font-bold text-muted-foreground block">Selected Slot</span>
                     <span className="font-bold">
                       {new Date(selectedSlot.startAt).toLocaleDateString(undefined, { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' })} at {new Date(selectedSlot.startAt).toLocaleTimeString([], { timeZone: 'UTC', hour: '2-digit', minute: '2-digit', hour12: false })}
                     </span>
@@ -366,7 +366,7 @@ export const PublicBookingPage: React.FC = () => {
                     placeholder="Jane Doe"
                     value={guestName}
                     onChange={(e) => setGuestName(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 text-xs font-semibold text-black focus:outline-none focus:border-black bg-white"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-border text-xs font-semibold text-foreground focus:outline-none focus:border-ring bg-card"
                   />
                 </div>
 
@@ -378,7 +378,7 @@ export const PublicBookingPage: React.FC = () => {
                     placeholder="jane@example.com"
                     value={guestEmail}
                     onChange={(e) => setGuestEmail(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 text-xs font-semibold text-black focus:outline-none focus:border-black bg-white"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-border text-xs font-semibold text-foreground focus:outline-none focus:border-ring bg-card"
                   />
                 </div>
 
@@ -389,14 +389,14 @@ export const PublicBookingPage: React.FC = () => {
                     placeholder="Anything the host should know before the meeting..."
                     value={guestNotes}
                     onChange={(e) => setGuestNotes(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 text-xs font-medium text-black focus:outline-none focus:border-black bg-white resize-none"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-border text-xs font-medium text-foreground focus:outline-none focus:border-ring bg-card resize-none"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full py-3 rounded-xl bg-black hover:bg-zinc-800 text-white font-extrabold text-xs uppercase tracking-wider shadow-sm transition-all cursor-pointer disabled:opacity-60"
+                  className="w-full py-3 rounded-xl bg-primary hover:opacity-95 text-primary-foreground font-extrabold text-xs uppercase tracking-wider shadow-sm transition-all cursor-pointer disabled:opacity-60"
                 >
                   {submitting ? 'Confirming...' : 'Confirm Booking'}
                 </button>

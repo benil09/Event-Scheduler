@@ -55,7 +55,7 @@ export const SettingsPage: React.FC = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         {/* Card 1: Google Calendar Integration */}
-        <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-2xs space-y-4">
+        <div className="bg-card rounded-3xl p-6 border border-slate-200/80 shadow-2xs space-y-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
               <Calendar className="w-5 h-5" />
@@ -88,7 +88,7 @@ export const SettingsPage: React.FC = () => {
         </div>
 
         {/* Card 2: Host Identity Switcher */}
-        <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-2xs space-y-4">
+        <div className="bg-card rounded-3xl p-6 border border-slate-200/80 shadow-2xs space-y-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center font-bold">
               <UserIcon className="w-5 h-5" />
@@ -129,7 +129,7 @@ export const SettingsPage: React.FC = () => {
       </div>
 
       {/* Availability Rules Section */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-2xs space-y-6">
+      <div className="bg-card rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-2xs space-y-6">
         <div className="flex items-center justify-between border-b border-slate-100 pb-4">
           <div>
             <h3 className="text-lg font-bold text-slate-900">Host Working Hours & Availability Rules</h3>
@@ -144,7 +144,7 @@ export const SettingsPage: React.FC = () => {
             <select
               value={selectedDay}
               onChange={(e) => setSelectedDay(Number(e.target.value))}
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-900 bg-white"
+              className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-900 bg-card"
             >
               {DAYS_OF_WEEK.map((day, idx) => (
                 <option key={day} value={idx}>{day}</option>
@@ -158,7 +158,7 @@ export const SettingsPage: React.FC = () => {
               type="time"
               value={startTime}
               onChange={(e) => setStartTime(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-900 bg-white"
+              className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-900 bg-card"
             />
           </div>
 
@@ -168,7 +168,7 @@ export const SettingsPage: React.FC = () => {
               type="time"
               value={endTime}
               onChange={(e) => setEndTime(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-900 bg-white"
+              className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-900 bg-card"
             />
           </div>
 
@@ -192,7 +192,7 @@ export const SettingsPage: React.FC = () => {
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {availabilityRules.map((rule) => (
-                <div key={rule.id} className="p-3.5 rounded-xl border border-slate-200 bg-white flex items-center justify-between">
+                <div key={rule.id} className="p-3.5 rounded-xl border border-slate-200 bg-card flex items-center justify-between">
                   <div>
                     <span className="text-xs font-bold text-slate-900 block">{DAYS_OF_WEEK[rule.dayOfWeek]}</span>
                     <span className="text-[11px] text-slate-500 font-mono">{rule.startTime} - {rule.endTime}</span>

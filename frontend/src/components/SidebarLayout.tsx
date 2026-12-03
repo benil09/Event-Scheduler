@@ -1,10 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { 
-  Calendar, CalendarCheck, CalendarRange, ChevronDown, 
-  LogOut, Menu, X, ExternalLink
+import {
+  Calendar,
+  CalendarCheck,
+  CalendarRange,
+  LogOut,
+  Menu,
+  X,
+  ExternalLink,
 } from 'lucide-react';
 import { useUserStore } from '../store/useUserStore';
+import { Button } from './ui/button';
 
 interface SidebarLayoutProps {
   children: React.ReactNode;
@@ -41,13 +47,13 @@ export const SidebarLayout: React.FC<SidebarLayoutProps> = ({ children }) => {
       isActive: location.pathname === '/dashboard' && !location.search,
     },
     {
-      name: 'Scheduled Bookings',
+      name: 'Bookings',
       to: '/dashboard?tab=bookings',
       icon: CalendarCheck,
       isActive: location.search.includes('tab=bookings'),
     },
     {
-      name: 'Availability Hours',
+      name: 'Availability',
       to: '/dashboard?tab=availability',
       icon: CalendarRange,
       isActive: location.search.includes('tab=availability'),
@@ -55,92 +61,86 @@ export const SidebarLayout: React.FC<SidebarLayoutProps> = ({ children }) => {
   ];
 
   return (
-    <div className="min-h-screen bg-[#f9f9f9] text-[#1b1b1b] font-sans flex flex-col selection:bg-black selection:text-white">
-      {/* Top Header Bar */}
-      <header className="h-16 bg-white border-b border-[#e2e2e2] px-4 md:px-6 flex items-center justify-between sticky top-0 z-40">
-        <div className="flex items-center gap-4">
-          {/* Mobile Menu Button */}
+    <div className="min-h-screen bg-background text-foreground font-sans flex flex-col selection:bg-primary selection:text-primary-foreground">
+      {/* Top Header */}
+      <header className="h-16 bg-card border-b border-border px-4 md:px-6 flex items-center justify-between sticky top-0 z-40">
+        <div className="flex items-center gap-3">
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 rounded-xl text-zinc-500 hover:text-black hover:bg-zinc-100 md:hidden cursor-pointer"
+            className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary md:hidden cursor-pointer"
             aria-label="Toggle Navigation Menu"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
 
-          {/* EventScheduler Logo */}
           <Link to="/dashboard" className="flex items-center gap-2.5 group">
-            <div className="w-9 h-9 rounded-xl bg-black text-white flex items-center justify-center font-extrabold shadow-sm group-hover:scale-105 transition-transform">
-              <Calendar className="w-5 h-5" />
+            <div className="w-9 h-9 rounded-xl bg-primary text-primary-foreground flex items-center justify-center shadow-xs group-hover:scale-105 transition-transform">
+              <Calendar className="w-4.5 h-4.5" />
             </div>
-            <div>
-              <span className="font-extrabold text-base text-black tracking-tight block leading-tight">EventScheduler</span>
-              <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">Host Portal</span>
-            </div>
+            <span className="font-bold text-base text-foreground tracking-tight">
+              EventScheduler
+            </span>
           </Link>
         </div>
 
-        {/* Top Right Utilities */}
+        {/* Right Controls */}
         <div className="flex items-center gap-3">
           {currentUserId > 0 && (
-            <Link
-              to={`/profile/${currentUserId}`}
-              target="_blank"
-              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-zinc-200 hover:border-black text-xs font-bold text-zinc-700 hover:text-black transition-colors"
-            >
-              <span>Public Profile</span>
-              <ExternalLink className="w-3.5 h-3.5 text-zinc-400" />
+            <Link to={`/profile/${currentUserId}`} target="_blank" className="hidden sm:block">
+              <Button variant="outline" size="sm">
+                <span>Public Page</span>
+                <ExternalLink className="w-3.5 h-3.5 text-muted-foreground" />
+              </Button>
             </Link>
           )}
 
-          {/* Host User Avatar Menu */}
+          {/* Profile Dropdown */}
           <div className="relative">
             <button
               onClick={() => setShowProfileMenu(!showProfileMenu)}
-              className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl border border-zinc-200 hover:border-black transition-all bg-white cursor-pointer"
+              className="w-9 h-9 rounded-full bg-primary text-primary-foreground font-bold text-sm flex items-center justify-center shadow-xs hover:opacity-90 transition-opacity cursor-pointer"
+              title={currentUser?.name || 'Account'}
+              aria-label="Account menu"
             >
               {currentUser?.avatar ? (
-                <img src={currentUser.avatar} alt={currentUser.name} className="w-7 h-7 rounded-full object-cover" />
+                <img
+                  src={currentUser.avatar}
+                  alt={currentUser.name || 'User'}
+                  className="w-9 h-9 rounded-full object-cover"
+                />
               ) : (
-                <div className="w-7 h-7 rounded-full bg-black text-white font-extrabold text-xs flex items-center justify-center">
-                  {currentUser?.name ? currentUser.name.charAt(0).toUpperCase() : 'H'}
-                </div>
+                (currentUser?.name?.trim().charAt(0) || 'H').toUpperCase()
               )}
-              <span className="text-xs font-bold text-zinc-800 hidden sm:inline">{currentUser?.name || 'My Account'}</span>
-              <ChevronDown className="w-3.5 h-3.5 text-zinc-400" />
             </button>
 
             {showProfileMenu && (
-              <div className="absolute right-0 mt-2 w-56 rounded-2xl bg-white border border-zinc-200 shadow-xl py-2 z-50 animate-in fade-in slide-in-from-top-2">
-                <div className="px-4 py-2.5 border-b border-zinc-100 flex items-center gap-3">
-                  {currentUser?.avatar ? (
-                    <img src={currentUser.avatar} alt={currentUser.name} className="w-9 h-9 rounded-full object-cover" />
-                  ) : (
-                    <div className="w-9 h-9 rounded-full bg-black text-white font-extrabold text-xs flex items-center justify-center">
-                      {currentUser?.name ? currentUser.name.charAt(0).toUpperCase() : 'H'}
-                    </div>
+              <div className="absolute right-0 mt-2 w-56 rounded-xl bg-popover text-popover-foreground border border-border shadow-lg py-1.5 z-50">
+                <div className="px-3.5 py-2.5 border-b border-border">
+                  <p className="text-xs font-bold text-foreground truncate">
+                    {currentUser?.name || 'Host Account'}
+                  </p>
+                  {currentUser?.email && (
+                    <p className="text-[11px] text-muted-foreground truncate">
+                      {currentUser.email}
+                    </p>
                   )}
-                  <div className="overflow-hidden">
-                    <p className="text-xs font-extrabold text-black truncate">{currentUser?.name || 'Host Account'}</p>
-                    <p className="text-[11px] text-zinc-500 truncate">{currentUser?.email || ''}</p>
-                  </div>
                 </div>
 
                 <Link
                   to="/"
                   onClick={() => setShowProfileMenu(false)}
-                  className="w-full text-left px-4 py-2 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 flex items-center gap-2"
+                  className="w-full text-left px-3.5 py-2 text-xs font-medium text-foreground hover:bg-secondary flex items-center gap-2"
                 >
-                  <ExternalLink className="w-3.5 h-3.5" />
-                  Explore All Hosts
+                  <ExternalLink className="w-3.5 h-3.5 text-muted-foreground" />
+                  <span>Home</span>
                 </Link>
 
                 <button
                   onClick={handleLogout}
-                  className="w-full text-left px-4 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 flex items-center gap-2 border-t border-zinc-100 cursor-pointer"
+                  className="w-full text-left px-3.5 py-2 text-xs font-medium text-destructive hover:bg-destructive/10 flex items-center gap-2 border-t border-border cursor-pointer"
                 >
                   <LogOut className="w-3.5 h-3.5" />
-                  Sign Out
+                  <span>Sign Out</span>
                 </button>
               </div>
             )}
@@ -148,9 +148,9 @@ export const SidebarLayout: React.FC<SidebarLayoutProps> = ({ children }) => {
         </div>
       </header>
 
-      {/* Mobile Drawer Navigation */}
+      {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-white border-b border-[#e2e2e2] px-4 py-3 space-y-1 animate-in slide-in-from-top duration-200">
+        <div className="md:hidden bg-card border-b border-border px-4 py-3 space-y-1">
           {navItems.map((item) => {
             const Icon = item.icon;
             return (
@@ -158,64 +158,48 @@ export const SidebarLayout: React.FC<SidebarLayoutProps> = ({ children }) => {
                 key={item.name}
                 to={item.to}
                 onClick={() => setMobileMenuOpen(false)}
-                className={`flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-bold transition-colors ${
-                  item.isActive ? 'bg-black text-white' : 'text-zinc-600 hover:bg-zinc-100'
+                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-xs font-semibold transition-colors ${
+                  item.isActive
+                    ? 'bg-primary text-primary-foreground'
+                    : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
                 }`}
               >
                 <Icon className="w-4 h-4" />
-                {item.name}
+                <span>{item.name}</span>
               </Link>
             );
           })}
         </div>
       )}
 
-      {/* Body Area with Left Sidebar + Content */}
-      <div className="flex-1 flex min-h-[calc(100vh-4rem-3.5rem)]">
-        {/* Left Sidebar */}
-        <aside className="w-60 bg-white border-r border-[#e2e2e2] p-4 flex flex-col justify-between shrink-0 hidden md:flex">
-          <div className="space-y-1.5">
-            <span className="text-[10px] font-extrabold text-zinc-400 uppercase tracking-widest px-3 mb-2 block">
-              Menu
-            </span>
+      {/* Main Workspace */}
+      <div className="flex-1 flex">
+        <aside className="w-56 bg-card border-r border-border p-4 shrink-0 hidden md:flex flex-col">
+          <div className="space-y-1">
             {navItems.map((item) => {
               const Icon = item.icon;
               return (
                 <Link
                   key={item.name}
                   to={item.to}
-                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold tracking-wide transition-all ${
+                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-xs font-semibold transition-colors ${
                     item.isActive
-                      ? 'bg-black text-white shadow-sm'
-                      : 'text-zinc-600 hover:text-black hover:bg-zinc-100'
+                      ? 'bg-primary text-primary-foreground shadow-xs'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-secondary'
                   }`}
                 >
                   <Icon className="w-4 h-4" />
-                  {item.name}
+                  <span>{item.name}</span>
                 </Link>
               );
             })}
           </div>
-
-          <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-200/70 text-[11px] text-zinc-500 space-y-1">
-            <p className="font-bold text-black">Fast Scheduling</p>
-            <p>Invitees pick from your open slots automatically.</p>
-          </div>
         </aside>
 
-        {/* Main Content Area */}
         <main className="flex-1 p-4 sm:p-6 md:p-8 max-w-6xl mx-auto w-full">
           {children}
         </main>
       </div>
-
-      {/* Footer Bar */}
-      <footer className="h-12 bg-white border-t border-[#e2e2e2] px-4 md:px-8 flex items-center justify-between text-xs text-zinc-400 font-medium">
-        <div>EventScheduler · Fast & Simple Meetings</div>
-        <Link to="/" className="hover:text-black transition-colors font-semibold">
-          Host Directory
-        </Link>
-      </footer>
     </div>
   );
 };

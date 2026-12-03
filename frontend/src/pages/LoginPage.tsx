@@ -56,9 +56,8 @@ export const LoginPage: React.FC = () => {
   const [resendTimer, setResendTimer] = useState<number>(0);
   const [isResending, setIsResending] = useState(false);
 
-  // Disable Google Auth in Production
-  const isGoogleAuthDisabled =
-    import.meta.env.PROD || import.meta.env.VITE_ENABLE_GOOGLE_AUTH === 'false';
+  // Only disable Google Auth when explicitly disabled via env
+  const isGoogleAuthDisabled = import.meta.env.VITE_ENABLE_GOOGLE_AUTH === 'false';
 
   useEffect(() => {
     if (currentUserId && currentUserId > 0) {

@@ -55,6 +55,7 @@ function validateSlotForBooking(slot: Slot | null): Slot {
 function formatBookingResponse(booking: {
     id: number;
     status: string;
+    meetLink?: string | null;
     slot: { startAt: Date; endAt: Date };
 }) {
     return {
@@ -63,6 +64,7 @@ function formatBookingResponse(booking: {
             status: booking.status,
             startAt: booking.slot.startAt.toISOString(),
             endAt: booking.slot.endAt.toISOString(),
+            ...(booking.meetLink ? { meetLink: booking.meetLink } : {}),
         },
     };
 }

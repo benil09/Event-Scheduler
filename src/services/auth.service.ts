@@ -120,12 +120,10 @@ export async function signupHostService(data: SignupDto) {
     EX: 600, // 10 minutes
   });
 
-  // 5. Send OTP verification email
-  try {
-    await sendOtpVerificationEmail(email, data.name, otpCode);
-  } catch (err) {
+  // 5. Send OTP verification email asynchronously so the HTTP response isn't blocked by SMTP
+  void sendOtpVerificationEmail(email, data.name, otpCode).catch((err) => {
     console.error('[AuthService] Failed to send OTP email:', err);
-  }
+  });
 
   return {
     message: 'Verification code sent to your email.',
@@ -286,11 +284,9 @@ export async function resendOtpService(data: ResendOtpDto) {
         otpExpiresAt,
       });
 
-      try {
-        await sendOtpVerificationEmail(email, existingUser.name, otpCode);
-      } catch (err) {
+      void sendOtpVerificationEmail(email, existingUser.name, otpCode).catch((err) => {
         console.error('[AuthService] Failed to send OTP email:', err);
-      }
+      });
 
       return {
         message: "A new verification code has been sent to your email.",
@@ -311,11 +307,9 @@ export async function resendOtpService(data: ResendOtpDto) {
     EX: 600,
   });
 
-  try {
-    await sendOtpVerificationEmail(email, pending.name, newOtpCode);
-  } catch (err) {
+  void sendOtpVerificationEmail(email, pending.name, newOtpCode).catch((err) => {
     console.error('[AuthService] Failed to send OTP email:', err);
-  }
+  });
 
   return {
     message: "A new verification code has been sent to your email.",

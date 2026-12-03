@@ -41,6 +41,7 @@ export interface Booking {
   eventType?: EventType;
   startTime?: string;
   endTime?: string;
+  meetLink?: string | null;
   createdAt?: string;
 }
 

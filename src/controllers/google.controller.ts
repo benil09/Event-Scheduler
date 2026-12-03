@@ -41,7 +41,7 @@ export async function handleGoogleCallback(req: Request, res: Response) {
       }
     }
 
-    const { email, name, avatar } = await exchangeSetupCode(code);
+    const { email, name, avatar, refreshToken } = await exchangeSetupCode(code);
     if (!email || email === "-") {
       return res.redirect(`${frontendUrl}/login?error=${encodeURIComponent("Could not retrieve Google profile email")}`);
     }
@@ -61,9 +61,8 @@ export async function handleGoogleCallback(req: Request, res: Response) {
     }
 
     // Save refresh token for user session if returned
-    const refresh_token = await redis.get("GOOGLE_REFRESH_TOKEN");
-    if (refresh_token) {
-      await redis.set(`user:${user.id}:refresh_token`, refresh_token);
+    if (refreshToken) {
+      await redis.set(`user:${user.id}:refresh_token`, refreshToken);
     }
 
     const avatarUrl = avatar && avatar !== "-" ? avatar : "";

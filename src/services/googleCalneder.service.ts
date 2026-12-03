@@ -1,5 +1,6 @@
 import { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REDIRECT_URI, GOOGLE_CALENDAR_ID } from '../config/env.js'
 import { google } from 'googleapis'
+import { prisma } from '../config/database.js'
 import { findBookingById } from '../repositories/booking.repository.js'
 import { notFound } from '../utils/api-error.js'
 import { redis } from '../config/redis.js'
@@ -46,8 +47,6 @@ export async function exchangeSetupCode(code: string) {
 
     if (!tokens.refresh_token) {
         console.warn('[Google OAuth] No refresh_token returned by Google. User may have already granted consent.');
-    } else {
-        await redis.set("GOOGLE_REFRESH_TOKEN", tokens.refresh_token, { EX: 3600 * 24 * 7 })
     }
 
     client.setCredentials(tokens)
@@ -61,7 +60,8 @@ export async function exchangeSetupCode(code: string) {
     return {
         email: data.email ?? '-',
         avatar: data.picture ?? '-',
-        name: data.name ?? '-'
+        name: data.name ?? '-',
+        refreshToken: tokens.refresh_token ?? null,
     }
 }
 
@@ -132,6 +132,14 @@ export async function createGoogleCalenderEvent(bookingId: number) {
                 }
             }
         }
+    });
+
+    await prisma.booking.update({
+        where: { id: bookingId },
+        data: {
+            meetLink: event.data.hangoutLink ?? null,
+            calenderEventId: event.data.id ?? null,
+        },
     });
 
     console.log(`[Google Calendar] Successfully created calendar event #${event.data.id} for booking #${bookingId}`);

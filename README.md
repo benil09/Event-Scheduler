@@ -1,218 +1,247 @@
-# 🗓️ Event-Scheduler API
+<div align="center">
 
-[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D18.0.0-339933.svg?style=flat&logo=node.js)](https://nodejs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6.svg?style=flat&logo=typescript)](https://www.typescriptlang.org/)
-[![Express](https://img.shields.io/badge/Express-5.2-000000.svg?style=flat&logo=express)](https://expressjs.com/)
-[![Prisma](https://img.shields.io/badge/Prisma-7.8-2D3748.svg?style=flat&logo=prisma)](https://www.prisma.io/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-12%2B-4169E1.svg?style=flat&logo=postgresql)](https://www.postgresql.org/)
-[![Temporal](https://img.shields.io/badge/Temporal-Orchestrator-7B2CBF.svg?style=flat)](https://temporal.io/)
+# 🗓️ EventScheduler
 
-**Event-Scheduler** is a modern, high-performance appointment scheduling and booking backend engine (inspired by Calendly). Built with Node.js, Express, TypeScript, Prisma, PostgreSQL, and **Temporal.io**, it powers dynamic host availability, timezone management, double-booking prevention, and fault-tolerant background processing.
+**Full-stack appointment scheduling & booking platform — built for speed, zero double-bookings, and instant Google Meet integration.**
 
----
+[![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Express](https://img.shields.io/badge/Express-5.2-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com/)
+[![Prisma](https://img.shields.io/badge/Prisma-7.8-2D3748?style=for-the-badge&logo=prisma&logoColor=white)](https://www.prisma.io/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![Redis](https://img.shields.io/badge/Redis-7-DC382D?style=for-the-badge&logo=redis&logoColor=white)](https://redis.io/)
+[![GitHub Actions](https://img.shields.io/badge/CI%2FCD-GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)](./.github/workflows/deploy.yml)
 
-## 📌 Project Overview
+[Live App (Vercel)](https://event-scheduler-tawny-nine.vercel.app) · [API Endpoints](#-api-endpoints) · [Quick Start](#-quick-start-local-development) · [CI/CD & Deployment](#-production-deployment--cicd)
 
-Event-Scheduler simplifies calendar management and event booking for individuals and teams. Instead of back-and-forth emails to negotiate meeting times, hosts define their recurring weekly availability and specific exceptions. Invitees can view available time slots in real time and instantly book appointments.
-
-### Core Problems Solved
-* **Automated Slot Calculation**: Converts weekly availability rules and custom holiday/block exceptions into bookable calendar slots with buffer times.
-* **Double-Booking Prevention**: Uses database transaction locks (`FOR UPDATE`) to guarantee atomic bookings even under concurrent traffic.
-* **Reliable Async Operations**: Offloads heavy tasks like slot regeneration, Google Calendar updates, and email notifications to Temporal background workflows.
-* **Multi-Timezone Conversion**: Seamlessly converts host availability across global timezones for international invitees.
+</div>
 
 ---
 
-## ✨ Outstanding Features
+## ✨ What's Inside
 
-* 📅 **Dynamic Weekly Availability & Exceptions**
-  * Define weekly working hours per day (e.g., Monday to Friday 09:00 - 17:00).
-  * Override regular schedules with custom exceptions (full-day blocks, partial unavailability, or added extra windows).
-  * Configure pre-meeting and post-meeting buffer times (e.g., 10 mins before/after).
+EventScheduler gives hosts a clean workspace to define their weekly availability, publish shareable booking links, and automatically generate **Google Calendar invites + Google Meet links** — while invitees book open slots in their own local timezone with **zero account required**.
 
-* 🔒 **Concurrency-Safe Atomic Booking**
-  * Employs optimistic/pessimistic PostgreSQL transaction locks to prevent race conditions when multiple users attempt to book the exact same slot simultaneously.
+### Core Capabilities
 
-* 🔄 **Event-Driven Workflow Orchestration (Temporal.io)**
-  * Asynchronous slot regeneration triggered upon schedule changes.
-  * Durable email notification queues for booking confirmations and cancellations.
-  * Fault-tolerant background retries and activity execution.
-
-* 📆 **Google Calendar Integration**
-  * Automated sync to create and update calendar events directly on the host's Google Calendar upon booking completion.
-
-* 🌐 **Global Timezone Support**
-  * Precise date-time transformations using Luxon to handle Daylight Saving Time (DST) and multi-region timezones accurately.
-
-* 🛡️ **Robust Validation & Error Handling**
-  * End-to-end type safety with TypeScript.
-  * Runtime request payload validation via Zod schemas.
-  * Unified REST API error handling middleware.
+| Area | Highlights |
+| :--- | :--- |
+| 🎨 **Modern Themed UI** | React 19 + Vite + Tailwind CSS v4 + **shadcn / tweakcn** (`sage-garden`) global CSS variables in `frontend/src/index.css` — re-theme the entire app from one file. |
+| 🔐 **Hybrid Host Auth** | **Email + Password + 6-digit OTP** staged in **Redis** (10-min TTL + MX DNS domain validation, zero unverified rows in Postgres) **and** **Google OAuth 2.0**. |
+| 📹 **Google Calendar & Meet** | Automatically creates Google Calendar events (`conferenceDataVersion: 1`), persists the `meetLink` on the booking, and adds a one-click **Join Meet** button on upcoming bookings. |
+| ⚡ **Concurrency-Safe Booking** | PostgreSQL row-level transaction locks (`SELECT ... FOR UPDATE`) guarantee atomic slot reservation with zero double-bookings. |
+| 🌍 **Timezone-Aware Scheduling** | Slots are generated in the host's configured timezone via **Luxon**, stored in UTC, and filtered/rendered in the visitor's local timezone (past slots automatically excluded). |
+| 📅 **Host Workspace** | Manage event types, weekly working hours, date exceptions/overrides, upcoming bookings, and cancel meetings via a custom confirmation modal. |
+| 🔄 **Resilient Async Workflows** | **Temporal.io** orchestration (with automatic direct fallback when Temporal is disabled for lightweight deployments) for slot regeneration, emails, and calendar sync. |
+| 🚀 **Automated CI/CD** | **GitHub Actions** runs backend/frontend lint & build checks, syncs to **AWS EC2** via SSH + `rsync`, rebuilds Docker, runs Prisma migrations, and verifies `/health`. |
 
 ---
 
-## 🛠️ Technologies Used & How They Help
+## 🏗️ System Architecture
 
-| Technology | Role | How It Helps |
-| :--- | :--- | :--- |
-| **Node.js & Express 5** | REST API Framework | Provides a lightweight, high-throughput asynchronous foundation for fast HTTP request handling. |
-| **TypeScript** | Language | Enforces compile-time type safety across controllers, services, and DTOs, reducing runtime bugs. |
-| **Prisma ORM** | Data Access | Generates type-safe database queries and handles seamless PostgreSQL schema migrations. |
-| **PostgreSQL** | Relational Database | Stores users, event types, availability rules, and slots with transactional integrity and row locking. |
-| **Temporal.io** | Workflow Engine | Guarantees durable background execution for slot regeneration, email dispatches, and third-party integrations. |
-| **Luxon** | Time & Date Utility | Simplifies complex timezone conversions, slot interval math, and buffer time calculations. |
-| **Zod** | Schema Validation | Validates incoming HTTP request bodies and query parameters before reaching business logic. |
-| **Nodemailer & MailHog** | Email Delivery | Delivers HTML booking notifications in production and captures SMTP emails locally in development. |
-| **Google APIs** | Calendar Integration | Connects with Google Calendar OAuth and Event APIs to synchronize host schedules automatically. |
+```mermaid
+flowchart LR
+    Browser["Browser (React + Vite + Tailwind v4)"] -->|HTTPS| Vercel["Vercel Edge (/api/* & /health proxy)"]
+    Vercel -->|HTTP| Nginx["EC2 Nginx (:80)"]
+    Nginx --> API["Express 5 API (:8000)"]
+    API --> PG[("PostgreSQL (Prisma 7)")]
+    API --> Redis[("Redis (OTP & OAuth Tokens)")]
+    API -.->|Optional| Temporal["Temporal Server & Worker"]
+    API -->|OAuth2| Google["Google Calendar & Meet API"]
+    API -->|Async SMTP| Mail["Nodemailer (Gmail / MailHog)"]
+```
 
 ---
 
-## 🔄 Project Workflows
+## 🔄 Key Workflows
 
-### 1. Host Availability & Slot Generation Flow
+### 1. Host Signup & OTP Verification (Zero-Bloat Redis Staging)
+
 ```mermaid
 sequenceDiagram
     autonumber
     actor Host
     participant API as Express API
-    participant DB as PostgreSQL DB
-    participant Temporal as Temporal Orchestrator
-    participant Worker as Temporal Worker
+    participant DNS as MX DNS Check
+    participant Redis as Redis (10m TTL)
+    participant DB as PostgreSQL
+    participant Mail as SMTP Mailer
 
-    Host->>API: Update Availability Rules / Exceptions
-    API->>DB: Save Rules & Exceptions
-    API->>Temporal: Trigger `slot-generation` Workflow
-    API-->>Host: 200 OK (Schedule Updated)
-    Temporal->>Worker: Execute Regenerate Slots Activity
-    Worker->>DB: Calculate & Store New Available Slots
+    Host->>API: POST /api/auth/signup (name, email, password)
+    API->>DB: Verify email not already registered
+    API->>DNS: Validate domain MX records
+    API->>Redis: Store pending:signup:{email} + 6-digit OTP (EX 600)
+    API--)Mail: Send OTP email asynchronously
+    API-->>Host: 201 Created (OTP sent)
+    Host->>API: POST /api/auth/verify-otp (email, otp)
+    API->>Redis: Validate OTP & TTL
+    API->>DB: Create verified User & delete Redis key
+    API-->>Host: 200 OK (Authenticated)
 ```
 
-### 2. Invitee Booking Flow
+### 2. Atomic Invitee Booking & Google Meet Creation
+
 ```mermaid
 sequenceDiagram
     autonumber
     actor Invitee
+    participant UI as PublicBookingPage
     participant API as Express API
-    participant DB as PostgreSQL DB
-    participant Temporal as Temporal Orchestrator
-    participant Google as Google Calendar API
+    participant DB as PostgreSQL
+    participant GCal as Google Calendar & Meet
 
-    Invitee->>API: Select Slot & Submit Booking (`POST /api/bookings`)
-    API->>DB: Begin Transaction & Lock Slot (`FOR UPDATE`)
-    alt Slot is AVAILABLE
-        API->>DB: Mark Slot as `BOOKED` & Create Booking Record
-        API->>DB: Commit Transaction
-        API->>Temporal: Dispatch Email & Calendar Workflows
-        API-->>Invitee: 201 Created (Booking Confirmed)
-        par Async Execution
-            Temporal->>Google: Create Google Calendar Event
-        and Async Execution
-            Temporal->>Temporal: Send Confirmation Email via SMTP
-        end
-    else Slot Already Booked
-        API->>DB: Rollback Transaction
-        API-->>Invitee: 409 Conflict (Slot Unavailable)
+    Invitee->>UI: Pick date & future slot (local timezone)
+    UI->>API: POST /api/bookings
+    API->>DB: BEGIN TX + SELECT ... FOR UPDATE (slot)
+    alt Slot AVAILABLE & in future
+        API->>DB: Mark slot BOOKED & create Booking
+        API->>DB: COMMIT
+        API-->>UI: 201 Created
+        API->>GCal: Insert Calendar event + hangoutMeet
+        GCal-->>API: Return eventId & hangoutLink
+        API->>DB: Persist Booking.meetLink & calenderEventId
+    else Slot already booked or past
+        API->>DB: ROLLBACK
+        API-->>UI: 400 / 409 Error
     end
 ```
 
 ---
 
-## 🚀 Quick Start Guide
+## 🛠️ Tech Stack
 
-Follow these instructions to run the project locally on your machine.
+<details>
+<summary><strong>Click to expand full frontend, backend, and infrastructure stack</strong></summary>
+
+| Layer | Technology | Purpose |
+| :--- | :--- | :--- |
+| **Frontend** | React 19, TypeScript, Vite 8 | Fast SPA with route-level layouts (`PublicLayout`, `SidebarLayout`) |
+| **Styling** | Tailwind CSS v4, shadcn / tweakcn (`sage-garden`) | CSS variable-driven theming in `frontend/src/index.css` |
+| **State & HTTP** | Zustand 5, Axios, React Router 7 | Lightweight stores (`useUserStore`, `useEventStore`, `useBookingStore`, `useAvailabilityStore`) |
+| **Backend** | Node.js 22, Express 5, TypeScript | Modular Routes → Controllers → Services → Repositories |
+| **Database & ORM** | PostgreSQL 16, Prisma 7 (`@prisma/adapter-pg`) | Type-safe queries, migrations, and row-level locking |
+| **Cache & Staging** | Redis 7 | Pending signup OTP storage & per-user Google OAuth refresh tokens |
+| **Timezones** | Luxon | DST-safe slot generation in host timezone & UTC storage |
+| **Integrations** | `googleapis`, `nodemailer`, Temporal.io | Google Calendar + Meet links, async HTML emails, durable workflows |
+| **Deployment** | Vercel, AWS EC2, Docker Compose, Nginx, GitHub Actions | Automated CI/CD on push to `main` |
+
+</details>
+
+---
+
+## 🚀 Quick Start (Local Development)
 
 ### 1. Prerequisites
-Ensure you have the following installed:
-* **Node.js**: v18.0.0 or higher
-* **Docker & Docker Compose**: For running PostgreSQL, Temporal, and MailHog services
-* **npm**: v9.0.0 or higher
+- **Node.js** `>= 20` (recommended **v22**)
+- **Docker & Docker Compose** (for PostgreSQL, Redis, and optional Temporal/MailHog)
 
-### 2. Environment Configuration
-Create a `.env` file in the root directory and configure the environment variables:
+### 2. Configure Environment Variables
+Copy `.env.example` to `.env` in the root directory:
+
+```bash
+cp .env.example .env
+```
+
+<details>
+<summary><strong>Required & optional variables in <code>.env</code></strong></summary>
 
 ```env
 PORT=8000
 NODE_ENV=development
-DATABASE_URL="postgresql://postgres:postgres@localhost:5432/mydb?schema=public"
+SLOT_GENERATION_DAYS=30
 
-# Temporal Configuration
-TEMPORAL_ADDRESS="localhost:7233"
+DATABASE_URL=postgresql://nil:Nilkamal09@localhost:5432/calenderly-db?schema=public
+REDIS_URI=redis://127.0.0.1:6379
 
-# SMTP / MailHog Configuration
-SMTP_HOST="localhost"
-SMTP_PORT=1025
-SMTP_USER=""
-SMTP_PASS=""
-FROM_EMAIL="noreply@eventscheduler.com"
+# Set false to run lightweight mode without Temporal
+TEMPORAL_ENABLED=true
+TEMPORAL_ADDRESS=localhost:7233
+TEMPORAL_NAMESPACE=default
+TEMPORAL_TASK_QUEUE=event-scheduler-task
+
+# SMTP (MailHog locally or Gmail App Password in prod)
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=your-email@gmail.com
+SMTP_PASSWORD=your-app-password
+EMAIL_FROM=your-email@gmail.com
+
+# Google OAuth 2.0 & Calendar
+GOOGLE_CLIENT_ID=your-google-client-id
+GOOGLE_CLIENT_SECRET=your-google-client-secret
+GOOGLE_REDIRECT_URI=http://localhost:8000/api/integrations/google/callback
+GOOGLE_CALENDAR_ID=primary
+
+FRONTEND_URL=http://localhost:5173
 ```
 
-### 3. Start Infrastructure Services
-Start PostgreSQL, Temporal Orchestrator, and MailHog using Docker Compose:
+</details>
+
+### 3. Start Services, Migrate & Run
 
 ```bash
+# 1. Start PostgreSQL, Redis, Temporal, and MailHog
 docker compose up -d
-```
 
-This starts:
-* **PostgreSQL**: Port `5432`
-* **Temporal Server**: Port `7233`
-* **Temporal Web UI**: `http://localhost:8080`
-* **MailHog Web Dashboard**: `http://localhost:8025`
-
-### 4. Database Setup & Seeding
-Execute database migrations and seed initial dummy data (hosts, event types, rules):
-
-```bash
-# Run database formatting, migrations, and generate Prisma client
+# 2. Install dependencies & run Prisma migrations
+npm install
 npm run prisma:all
 
-# Seed initial test data
-npm run prisma:seed
-```
-
-### 5. Start Application Processes
-Open two terminal windows to run both the API server and the Temporal background worker:
-
-**Terminal 1 (API Server):**
-```bash
+# 3. Start Backend API (port 8000)
 npm run dev
-```
 
-**Terminal 2 (Temporal Background Worker):**
-```bash
+# 4. (Optional) Start Temporal Worker in another terminal
 npm run dev:worker
+
+# 5. Start Frontend Dev Server (port 5173)
+cd frontend && npm install && npm run dev
 ```
 
-The API will be available at `http://localhost:8000`.
+---
+
+## 🔌 API Endpoints
+
+| Group | Base Route | Key Endpoints |
+| :--- | :--- | :--- |
+| **Health** | `/health` | `GET /health` |
+| **Auth** | `/api/auth` | `POST /signup`, `POST /verify-otp`, `POST /resend-otp`, `POST /login`, `GET /me` |
+| **Google OAuth** | `/api/auth/google`, `/api/integrations/google` | `GET /url`, `GET /callback` |
+| **Users** | `/api/users` | `GET /`, `GET /:id`, `POST /createUser` |
+| **Event Types** | `/api/event-types` | `GET /user/:userId`, `GET /:id`, `POST /`, `PUT /:id`, `DELETE /:id` |
+| **Availability** | `/api/availability` | `GET/POST/DELETE /rules`, `GET/POST/DELETE /exceptions` |
+| **Bookings** | `/api/bookings` | `GET /host/:hostId`, `POST /`, `DELETE /:id` |
+| **Public** | `/api/public` | `GET /users/:userId/event-types/:slug` |
 
 ---
 
-## 🔌 API Endpoints Summary
+## ☁️ Production Deployment & CI/CD
 
-| Group | Route | Method | Description |
-| :--- | :--- | :--- | :--- |
-| **System** | `/health` | `GET` | API Health and uptime check |
-| **Users** | `/api/users` | `GET`, `POST`, `PUT`, `DELETE` | Host profile & user management |
-| **Event Types** | `/api/event-types` | `GET`, `POST`, `PUT`, `DELETE` | Configure bookable event parameters & buffers |
-| **Availability** | `/api/availability/rules` | `GET`, `POST`, `PATCH`, `DELETE` | Weekly recurring working hours management |
-| **Exceptions** | `/api/availability/exceptions` | `GET`, `POST`, `PATCH`, `DELETE` | Specific date overrides, blocks, and windows |
-| **Bookings** | `/api/bookings` | `GET`, `POST` | Reserve slots atomically and retrieve host bookings |
-| **Public Page** | `/api/public/users/:userId/event-types/:slug` | `GET` | Public invitee view for available slots |
+### Frontend (Vercel)
+- Connected to `main` on GitHub; auto-builds `frontend/` on every push.
+- [frontend/vercel.json](./frontend/vercel.json) proxies `/api/*` and `/health` to the AWS EC2 backend over HTTPS, eliminating mixed-content and CORS issues.
 
----
+### Backend (AWS EC2 + Docker Compose)
+- Uses [docker-compose.aws.yml](./docker-compose.aws.yml) optimized for AWS Free Tier (`t2.micro` / `t3.micro`, 1 GB RAM): runs Redis + Node API (`127.0.0.1:8000`) behind Nginx (`:80`) with external PostgreSQL (e.g. NeonDB).
 
-## 🔮 Future Implementation & Roadmap
+### GitHub Actions Pipelines
+- **[CI (.github/workflows/ci.yml)](./.github/workflows/ci.yml):** Runs on every push/PR to `main` — verifies `prisma generate && tsc` for the backend and `oxlint` + `vite build` for the frontend.
+- **[Deploy (.github/workflows/deploy.yml)](./.github/workflows/deploy.yml):** Runs after CI passes on `main` — syncs backend files via SSH + `rsync`, rebuilds `event_scheduler_api`, runs `npx prisma migrate deploy`, prunes dangling images, and verifies `/health`.
 
-* 🤖 **AI-Powered Intelligent Scheduling Layer**: Detailed technical blueprint available in [AI_INTEGRATION_ROADMAP.md](./AI_INTEGRATION_ROADMAP.md):
-  * **Natural Language Availability Search**: Semantic discovery across thousands of hosts and slots using function calling and vector embeddings/Elasticsearch.
-  * **Temporal-Orchestrated Meeting Briefs**: Async background pipeline preparing structured agendas and tailored host questions before meetings.
-  * **Smart Conflict Resolver & Rescheduler**: Autonomous agent reconciling calendar clashes and recommending alternative slot options to attendees.
-  * **Post-Meeting Summaries**: Automatic transcription processing and action item distribution.
-* 🔐 **OAuth 2.0 for Invitees**: Support social login (Google, Microsoft) for invitees during booking.
-* 👥 **Team & Collective Bookings**: Support multi-host availability matching and round-robin host assignment.
-* 🔔 **Webhook Subscriptions**: Enable real-time webhook notifications for external systems when events are booked, rescheduled, or cancelled.
-* 💳 **Payment Gateway Integration**: Seamless Stripe integration to charge for consultation bookings prior to confirmation.
-* 🔄 **Reschedule & Self-Service Cancellation Portal**: Allow invitees to modify or cancel existing bookings via secure single-use links.
-* 📊 **Analytics Dashboard**: Host metrics for total booking hours, peak booking days, and conversion rates.
+<details>
+<summary><strong>Required GitHub Repository Secrets for CD</strong></summary>
+
+| Secret | Description |
+| :--- | :--- |
+| `EC2_HOST` | Public IPv4 or DNS of the EC2 instance |
+| `EC2_USER` | SSH user (e.g. `ubuntu`) |
+| `EC2_SSH_KEY` | Full PEM private key |
+| `EC2_APP_DIR` | Absolute app path on EC2 (e.g. `/home/ubuntu/Event-Scheduler`) |
+
+</details>
 
 ---
+
+## 🎨 Customizing the Theme
+
+All colors, typography, radii, and shadows are defined in **[frontend/src/index.css](./frontend/src/index.css)** using standard **shadcn / tweakcn** `:root` and `.dark` CSS variables mapped via `@theme inline`. Paste any tweakcn theme into `:root` and the entire UI updates automatically.

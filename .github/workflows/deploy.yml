@@ -28,11 +28,18 @@ jobs:
 
       - name: Configure SSH
         run: |
+          EC2_HOST_CLEAN=$(printf '%s' "${{ secrets.EC2_HOST }}" | tr -d '[:space:]')
+          EC2_USER_CLEAN=$(printf '%s' "${{ secrets.EC2_USER }}" | tr -d '[:space:]')
+          EC2_APP_DIR_CLEAN=$(printf '%s' "${{ secrets.EC2_APP_DIR }}" | tr -d '[:space:]')
+          echo "EC2_HOST=$EC2_HOST_CLEAN" >> "$GITHUB_ENV"
+          echo "EC2_USER=$EC2_USER_CLEAN" >> "$GITHUB_ENV"
+          echo "EC2_APP_DIR=$EC2_APP_DIR_CLEAN" >> "$GITHUB_ENV"
+
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
           printf '%s\n' "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
-          ssh-keyscan -H "${{ secrets.EC2_HOST }}" >> ~/.ssh/known_hosts
+          ssh-keyscan -H "$EC2_HOST_CLEAN" >> ~/.ssh/known_hosts
 
       - name: Sync backend files to EC2
         run: |
@@ -43,13 +50,13 @@ jobs:
             --exclude='dist' \
             --exclude='frontend' \
             -e "ssh -i ~/.ssh/deploy_key" \
-            ./ "${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }}:${{ secrets.EC2_APP_DIR }}/"
+            ./ "$EC2_USER@$EC2_HOST:$EC2_APP_DIR/"
 
       - name: Rebuild container, run migrations, prune images, and verify health
         run: |
-          ssh -i ~/.ssh/deploy_key "${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }}" bash -s <<'EOF'
+          ssh -i ~/.ssh/deploy_key "$EC2_USER@$EC2_HOST" bash -s -- "$EC2_APP_DIR" <<'EOF'
           set -euo pipefail
-          cd "${{ secrets.EC2_APP_DIR }}"
+          cd "$1"
           docker compose -f docker-compose.aws.yml up -d --build api
           docker exec event_scheduler_api npx prisma migrate deploy
           docker image prune -f

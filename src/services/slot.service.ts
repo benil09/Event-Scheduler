@@ -19,7 +19,7 @@ export async function regenerateHostSlots(input:RegenerateHostSlotInput){
 
     const from = input.from 
         ? DateTime.fromISO(input.from,{zone:'utc'}).startOf('day')
-        : DateTime.now().startOf('day').toUTC();
+        : DateTime.utc().startOf('day');
 
     const to = input.to 
         ? DateTime.fromISO(input.to,{zone:'utc'}).endOf('day') 
@@ -60,7 +60,7 @@ export async function regenerateHostSlots(input:RegenerateHostSlotInput){
             // this variable is used to store the window of the  
             let window:TimeWindow[]= [];
             for(const rule of rules){
-                window.push(...windowsForWeekdayRule(cursor , rule.weekday , rule.startTime , rule.endTime , host.timezone))
+                window.push(...windowsForWeekdayRule(cursor , rule.weekday , rule.startTime , rule.endTime , rule.timezone || host.timezone))
             }
             // apply exceptions to the window
             window = applyExceptionsForDate(cursor ,window ,dayExceptionWithTimeZone ) 

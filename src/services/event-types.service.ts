@@ -6,6 +6,7 @@ import { getUserById } from "../repositories/user.repository.js";
 import { regenerateHostSlotsWorkflow } from "../temporal/client.js";
 import { regenerateHostSlots } from "./slot.service.js";
 import { prisma } from "../config/database.js";
+import { DateTime } from "luxon";
 
 export async function getEventTypesByUserIdService(hostId: number) {
     const response = await getEventTypesByUserIdRepo(hostId);
@@ -21,21 +22,23 @@ export async function getEventTypeByEventIdService(eventId: number) {
 }
 
 async function autoGenerateSlotsIfEmpty(userId: number, eventTypeId: number, durationMin: number) {
-    const rules = await prisma.availabilityRule.findMany({
-        where: { userId, isActive: true },
-    });
+    const [rules, exceptions, host] = await Promise.all([
+        prisma.availabilityRule.findMany({
+            where: { userId, isActive: true },
+        }),
+        prisma.availabilityException.findMany({
+            where: { userId },
+        }),
+        getUserById(userId),
+    ]);
 
-    const activeRules = rules.length > 0 ? rules : [
-        { weekday: 1, startTime: "09:00", endTime: "17:00" },
-        { weekday: 2, startTime: "09:00", endTime: "17:00" },
-        { weekday: 3, startTime: "09:00", endTime: "17:00" },
-        { weekday: 4, startTime: "09:00", endTime: "17:00" },
-        { weekday: 5, startTime: "09:00", endTime: "17:00" },
-    ];
-
-    const exceptions = await prisma.availabilityException.findMany({
-        where: { userId },
-    });
+    const defaultTimezone = host?.timezone || "UTC";
+    const activeRules = rules.length > 0 ? rules : [1, 2, 3, 4, 5].map(weekday => ({
+        weekday,
+        startTime: "09:00",
+        endTime: "17:00",
+        timezone: defaultTimezone,
+    }));
 
     const blockedDates = new Set(
         exceptions
@@ -47,27 +50,28 @@ async function autoGenerateSlotsIfEmpty(userId: number, eventTypeId: number, dur
     const newSlots = [];
 
     for (let dayOffset = 0; dayOffset < 30; dayOffset++) {
-        const currentDate = new Date();
-        currentDate.setDate(now.getDate() + dayOffset);
+        for (const rule of activeRules) {
+            const tz = rule.timezone || defaultTimezone;
+            const dayInZone = DateTime.now().setZone(tz).plus({ days: dayOffset }).startOf("day");
+            if (!dayInZone.isValid) continue;
 
-        const dateStr = currentDate.toISOString().split("T")[0];
-        if (blockedDates.has(dateStr)) continue;
+            const dateStr = dayInZone.toISODate();
+            if (dateStr && blockedDates.has(dateStr)) continue;
 
-        const weekday = currentDate.getDay(); // 0 = Sunday, 1 = Monday...
-        const matchingRules = activeRules.filter(r => r.weekday === weekday);
+            const weekday = dayInZone.weekday === 7 ? 0 : dayInZone.weekday; // 0 = Sunday, 1 = Monday...
+            if (rule.weekday !== weekday) continue;
 
-        for (const rule of matchingRules) {
             const [startH, startM] = rule.startTime.split(":").map(Number);
             const [endH, endM] = rule.endTime.split(":").map(Number);
 
-            let slotStart = new Date(currentDate);
-            slotStart.setHours(startH, startM, 0, 0);
+            let slotStartDt = dayInZone.set({ hour: startH, minute: startM, second: 0, millisecond: 0 });
+            const windowEndDt = dayInZone.set({ hour: endH, minute: endM, second: 0, millisecond: 0 });
 
-            const windowEnd = new Date(currentDate);
-            windowEnd.setHours(endH, endM, 0, 0);
+            while (slotStartDt.plus({ minutes: durationMin }) <= windowEndDt) {
+                const slotEndDt = slotStartDt.plus({ minutes: durationMin });
+                const slotStart = slotStartDt.toUTC().toJSDate();
+                const slotEnd = slotEndDt.toUTC().toJSDate();
 
-            while (slotStart.getTime() + durationMin * 60000 <= windowEnd.getTime()) {
-                const slotEnd = new Date(slotStart.getTime() + durationMin * 60000);
                 if (slotStart > now) {
                     newSlots.push({
                         hostId: userId,
@@ -77,7 +81,7 @@ async function autoGenerateSlotsIfEmpty(userId: number, eventTypeId: number, dur
                         status: "AVAILABLE",
                     });
                 }
-                slotStart = slotEnd;
+                slotStartDt = slotEndDt;
             }
         }
     }

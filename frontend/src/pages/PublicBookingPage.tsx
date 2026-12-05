@@ -20,6 +20,7 @@ export const PublicBookingPage: React.FC = () => {
   // Calendar Date State
   const [currentMonthDate, setCurrentMonthDate] = useState<Date>(new Date());
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
+  const [nowMs] = useState<number>(() => Date.now());
   const [selectedSlot, setSelectedSlot] = useState<SlotItem | null>(null);
 
   // Guest Form State
@@ -77,13 +78,14 @@ export const PublicBookingPage: React.FC = () => {
     setCurrentMonthDate(newD);
   };
 
-  // Filter slots for the chosen date using UTC date comparison
+  // Filter future slots for the chosen date using local calendar date comparison
   const filteredSlots = availableSlots.filter(slot => {
     const slotDate = new Date(slot.startAt);
     return (
-      slotDate.getUTCFullYear() === selectedDate.getFullYear() &&
-      slotDate.getUTCMonth() === selectedDate.getMonth() &&
-      slotDate.getUTCDate() === selectedDate.getDate()
+      slotDate.getTime() > nowMs &&
+      slotDate.getFullYear() === selectedDate.getFullYear() &&
+      slotDate.getMonth() === selectedDate.getMonth() &&
+      slotDate.getDate() === selectedDate.getDate()
     );
   });
 
@@ -104,7 +106,7 @@ export const PublicBookingPage: React.FC = () => {
       const result = await createBooking(bookingPayload);
 
       const slotStartTime = new Date(selectedSlot.startAt);
-      const formattedTimeStr = `${slotStartTime.toLocaleDateString(undefined, { timeZone: 'UTC', weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' })} at ${slotStartTime.toLocaleTimeString([], { timeZone: 'UTC', hour: '2-digit', minute: '2-digit', hour12: false })}`;
+      const formattedTimeStr = `${slotStartTime.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' })} at ${slotStartTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })}`;
 
       navigate('/booking-confirmed', {
         state: {
@@ -316,7 +318,7 @@ export const PublicBookingPage: React.FC = () => {
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-48 overflow-y-auto pr-1">
                       {filteredSlots.map((slot) => {
                         const isBooked = slot.status === 'BOOKED' || slot.status === 'BLOCKED';
-                        const startTime = new Date(slot.startAt).toLocaleTimeString([], { timeZone: 'UTC', hour: '2-digit', minute: '2-digit', hour12: false });
+                        const startTime = new Date(slot.startAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
                         
                         if (isBooked) {
                           return (
@@ -352,7 +354,7 @@ export const PublicBookingPage: React.FC = () => {
                   <div>
                     <span className="text-[10px] uppercase font-bold text-muted-foreground block">Selected Slot</span>
                     <span className="font-bold">
-                      {new Date(selectedSlot.startAt).toLocaleDateString(undefined, { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' })} at {new Date(selectedSlot.startAt).toLocaleTimeString([], { timeZone: 'UTC', hour: '2-digit', minute: '2-digit', hour12: false })}
+                      {new Date(selectedSlot.startAt).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })} at {new Date(selectedSlot.startAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })}
                     </span>
                   </div>
                   <CheckCircle2 className="w-4 h-4 text-emerald-400" />

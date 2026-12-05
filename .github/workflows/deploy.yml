@@ -1,0 +1,70 @@
+# Deploy workflow for Event-Scheduler backend on AWS EC2.
+#
+# Required GitHub Repository Secrets (Settings -> Secrets and variables -> Actions):
+#   - EC2_HOST    : Public IPv4 address or DNS hostname of the EC2 instance
+#   - EC2_USER    : SSH username on the EC2 instance (e.g., ubuntu or ec2-user)
+#   - EC2_SSH_KEY : Private SSH key (PEM) authorized for EC2_USER@EC2_HOST
+#   - EC2_APP_DIR : Absolute path to the app directory on EC2 (e.g., /home/ubuntu/Event-Scheduler)
+
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  deploy-backend:
+    name: Deploy Backend to EC2
+    needs: ci
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure SSH
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "${{ secrets.EC2_HOST }}" >> ~/.ssh/known_hosts
+
+      - name: Sync backend files to EC2
+        run: |
+          rsync -avz --delete \
+            --exclude='node_modules' \
+            --exclude='.git' \
+            --exclude='.env' \
+            --exclude='dist' \
+            --exclude='frontend' \
+            -e "ssh -i ~/.ssh/deploy_key" \
+            ./ "${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }}:${{ secrets.EC2_APP_DIR }}/"
+
+      - name: Rebuild container, run migrations, prune images, and verify health
+        run: |
+          ssh -i ~/.ssh/deploy_key "${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }}" bash -s <<'EOF'
+          set -euo pipefail
+          cd "${{ secrets.EC2_APP_DIR }}"
+          docker compose -f docker-compose.aws.yml up -d --build api
+          docker exec event_scheduler_api npx prisma migrate deploy
+          docker image prune -f
+          for i in $(seq 1 15); do
+            if curl -sf http://127.0.0.1/health; then
+              echo ""
+              echo "Health check passed."
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Health check failed."
+          exit 1
+          EOF
+
+      - name: Clean up SSH key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key

@@ -1,0 +1,10 @@
+1. When a user comes on saturday at 12:00 noon he can still book the 
+slot of 10:00 AM on the same day. This is not fair. Improve this
+
+2. Integrate CI/CD pipeline using github actions for deploying and 
+maintainging the codebase.
+
+3. As of now not allowing all the users to login through the google login
+   because of the domain name restricition. Imrpove this. (403 : Access denied)
+
+4. 

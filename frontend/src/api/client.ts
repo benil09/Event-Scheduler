@@ -93,7 +93,7 @@ export const api = {
       startTime: data.startTime,
       endTime: data.endTime,
       isActive: true,
-      timezone: 'UTC',
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
     };
     const res = await apiClient.post('/api/availability/rules', payload);
     return res.data;

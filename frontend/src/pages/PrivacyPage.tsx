@@ -34,28 +34,54 @@ export const PrivacyPage: React.FC = () => {
             <section className="space-y-1.5">
               <h2 className="text-base font-bold text-foreground">1. Information We Collect</h2>
               <p>
-                When you sign up or sign in as a host using Google OAuth or email, we collect your name, email address, and profile avatar to create and manage your scheduling workspace. When invitees book an appointment, we collect their name, email address, and optional meeting notes.
+                When you sign up or sign in as a host using Google OAuth or email, EventScheduler collects your name, email address, and profile picture URL to create and manage your scheduling account. When an invitee books a meeting, we collect the invitee&apos;s name, email address, selected time slot, and optional meeting notes.
               </p>
             </section>
 
             <section className="space-y-1.5">
-              <h2 className="text-base font-bold text-foreground">2. Google Calendar &amp; Google Meet Data</h2>
+              <h2 className="text-base font-bold text-foreground">2. How We Use Your Data</h2>
               <p>
-                With your explicit permission via Google OAuth, EventScheduler accesses your Google Calendar solely to create calendar events and generate Google Meet links for confirmed bookings. We do not sell your data or use Google Workspace data for advertising.
+                We use your account and booking information strictly to: (a) authenticate you as a host, (b) display your availability and event types to invitees, (c) create Google Calendar events and Google Meet conference links for confirmed bookings, and (d) send booking confirmation, reminder, and cancellation emails.
               </p>
             </section>
 
             <section className="space-y-1.5">
-              <h2 className="text-base font-bold text-foreground">3. Data Storage &amp; Security</h2>
+              <h2 className="text-base font-bold text-foreground">3. Google API Services User Data Policy (Limited Use)</h2>
               <p>
-                Account and booking records are stored in PostgreSQL, and session/OAuth tokens are stored in Redis. You may revoke EventScheduler&apos;s access at any time from your Google Account permissions settings.
+                With your explicit OAuth consent, EventScheduler requests access to your Google profile and Google Calendar solely to schedule appointments and generate Google Meet links on your behalf. EventScheduler&apos;s use and transfer to any other app of information received from Google APIs will adhere to the{' '}
+                <a
+                  href="https://developers.google.com/terms/api-data-user-data-policy"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary underline"
+                >
+                  Google API Services User Data Policy
+                </a>
+                , including the Limited Use requirements. We never sell your personal or Google Workspace data, and we never use it for advertising or unrelated model training.
               </p>
             </section>
 
             <section className="space-y-1.5">
-              <h2 className="text-base font-bold text-foreground">4. Contact</h2>
+              <h2 className="text-base font-bold text-foreground">4. Data Sharing, Retention &amp; Deletion</h2>
               <p>
-                If you have questions about this Privacy Policy or wish to request deletion of your account data, please contact the site administrator.
+                Account and booking records are stored securely in PostgreSQL, and OAuth refresh tokens are stored in Redis only for active calendar integration. We do not share your data with third parties except as required to send transactional emails or create your Google Calendar events. You may revoke EventScheduler&apos;s access at any time from your{' '}
+                <a
+                  href="https://myaccount.google.com/permissions"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary underline"
+                >
+                  Google Account Permissions
+                </a>{' '}
+                page, or request full deletion of your stored data by contacting us.
+              </p>
+            </section>
+
+            <section className="space-y-1.5">
+              <h2 className="text-base font-bold text-foreground">5. Contact</h2>
+              <p>
+                For privacy questions or data deletion requests, contact us at{' '}
+                <span className="font-medium text-foreground">benil8235@gmail.com</span>.
               </p>
             </section>
           </div>

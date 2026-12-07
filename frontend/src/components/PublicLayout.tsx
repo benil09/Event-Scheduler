@@ -44,6 +44,9 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
                 <a href="/#hosts" className="hover:text-foreground transition-colors">
                   Hosts
                 </a>
+                <Link to="/privacy" className="hover:text-foreground transition-colors">
+                  Privacy Policy
+                </Link>
               </nav>
             </div>
 
@@ -124,7 +127,7 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
               Hosts
             </a>
             <Link to="/privacy" className="hover:text-foreground transition-colors">
-              Privacy
+              Privacy Policy
             </Link>
             <Link to="/login" className="hover:text-foreground transition-colors">
               Host Sign In

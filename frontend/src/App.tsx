@@ -10,6 +10,7 @@ import { DashboardPage } from './pages/DashboardPage';
 import { EventSetupPage } from './pages/EventSetupPage';
 import { PublicBookingPage } from './pages/PublicBookingPage';
 import { BookingSuccessPage } from './pages/BookingSuccessPage';
+import { PrivacyPage } from './pages/PrivacyPage';
 
 export const App: React.FC = () => {
   return (
@@ -57,6 +58,15 @@ export const App: React.FC = () => {
           element={
             <PublicLayout>
               <BookingSuccessPage />
+            </PublicLayout>
+          }
+        />
+
+        <Route
+          path="/privacy"
+          element={
+            <PublicLayout>
+              <PrivacyPage />
             </PublicLayout>
           }
         />
